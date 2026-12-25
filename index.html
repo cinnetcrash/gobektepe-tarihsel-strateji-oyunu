@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Taş Tepeler</title>
-<meta name="claude:search" content="Türkçe, izometrik gerçek zamanlı strateji oyunu; Age of Empires tarzında. Göbeklitepe’de bir avuç insanla ateşi yakar, kaynak toplar, kamp kurar, dikilitaşları diker, akınlara karşı savunur ve altı çağ ilerlersin. Tapınağı gömüp yeni bir tepeye göçerek sonsuza dek sürer. Sıcak bozkır renkleri, gece ve ateş ışığı.">
+<meta name="claude:search" content="Türkçe, izometrik gerçek zamanlı strateji oyunu; Age of Empires tarzında. Göbeklitepe’de bir avuç insanla ateşi yakar, kaynak toplar, kamp kurar, dikilitaşları diker, akınlara karşı savunur ve altı çağ ilerlersin; mevsimler, keşfedilecek yerler ve başarılar var. Tapınağı gömüp yeni bir tepeye göçerek sonsuza dek sürer. Sıcak bozkır renkleri, gece ve ateş ışığı.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Metamorphous&display=swap">
 <style>
@@ -41,7 +41,7 @@ h1,h2{font-family:Metamorphous,"Palatino Linotype",serif;font-weight:400;line-he
 .btn{display:block;width:100%;min-height:48px;border-radius:10px;background:var(--lift);font-weight:800;font-size:17px;padding:10px 16px;margin-top:8px;text-align:left}.btn:hover{background:#9c3d30}.btn.go{background:var(--fire);color:#35100a;text-align:center}.btn:disabled{background:#50201b;color:#c99c88;cursor:default}
 .tots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tots button{background:var(--deep);border-radius:12px;padding:10px 8px 14px;font-size:15px;line-height:1.2}.tots button:hover{background:var(--lift)}.tots canvas{width:100%;max-width:120px;height:auto}.tots b{display:block;font-size:19px;font-weight:800}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0}.tabs button{flex:none;height:44px;padding:0 14px;border-radius:9px;background:var(--deep);font-weight:800}.tabs button.on{background:var(--ink);color:#421611}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:2px solid var(--lift)}.row b{font-weight:800;font-size:18px}.row span{display:block;font-size:15.5px;color:var(--dim)}.row button{min-height:44px;border-radius:9px;background:var(--fire);color:#35100a;font-weight:800;padding:0 14px}.row button:disabled{background:#50201b;color:#c99c88}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:2px solid var(--lift)}.row b{font-weight:800;font-size:18px}.row span{display:block;font-size:15.5px;color:var(--dim)}.row button{min-height:44px;border-radius:9px;background:var(--fire);color:#35100a;font-weight:800;padding:0 14px}.row strong{font-size:17px;color:#ffd25e}.todo{opacity:.72}.row button:disabled{background:#50201b;color:#c99c88}
 .sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px}.sites button{background:var(--deep);border-radius:10px;padding:12px;text-align:left;font-size:15px;line-height:1.25}.sites b{display:block;font-size:18px;font-weight:800}.sites button.on{background:var(--ink);color:#421611}
 #rub{height:54px;border-radius:10px;background:var(--deep);position:relative;overflow:hidden;margin:16px 0}#zone{position:absolute;top:0;bottom:0;background:var(--fire)}#mark{position:absolute;top:0;bottom:0;width:6px;background:#fff;border-radius:3px}
 #sparks{display:flex;gap:8px;margin-bottom:6px}#sparks i{width:44px;height:14px;border-radius:7px;background:var(--deep)}#sparks i.on{background:#ffd25e}
@@ -62,7 +62,7 @@ h1,h2{font-family:Metamorphous,"Palatino Linotype",serif;font-weight:400;line-he
 <div id="ctl"><button id="bPause" aria-label="Duraklat" title="Duraklat (boşluk)"></button><button id="bSpeed" title="Oyun hızı">1×</button><button id="bMenu" aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div>
 <div class="hud" id="quest"></div><div class="hud" id="msgs" role="status"></div>
 <div class="hud" id="bot"><div id="panel" hidden><div id="who"></div><div id="acts"></div></div>
-<div id="side"><canvas id="mini" width="400" height="200" aria-label="Mini harita"></canvas><div id="tools"><button id="bIdle" title="Sıradaki boşta toplayıcı (.)">Boşta 0</button><button id="bArmy" title="Bütün savaşçıları seç (,)">Savaşçılar</button><button id="bBox" title="Alan seçme kipi">Alan seç</button></div></div></div>
+<div id="side"><canvas id="mini" width="400" height="200" aria-label="Mini harita"></canvas><div id="tools"><button id="bIdle" title="Sıradaki boşta toplayıcı (.)">Boşta 0</button><button id="bArmy" title="Bütün savaşçıları seç (,)">Savaşçılar</button><button id="bAuto" title="Boştakiler kendiliğinden iş bulsun">Otomatik</button><button id="bBox" title="Alan seçme kipi">Alan seç</button></div></div></div>
 <div id="tip"></div>
 <div class="modal" id="modal" hidden><div class="box" role="dialog" aria-modal="true"></div></div>
 <div id="title"><canvas></canvas><header><h1>Taş Tepeler</h1><p>Karanlıkta bir avuç insan. Önce ateş, sonra taşlar.</p></header><nav id="nav"><div id="load">Kayıtlar aranıyor…</div></nav></div>

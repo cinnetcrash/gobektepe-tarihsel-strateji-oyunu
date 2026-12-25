@@ -25,7 +25,7 @@ Ardından tarayıcıda `http://localhost:8000` adresine git.
 5. **Dikilitaşları dik.** Dikilitaş çağında tapınak çemberini kur. Diktiğin her taş için üç hayvandan birini seçersin; hayvanın gücü o yerleşim boyunca sürer.
 6. **Göç et.** Tarım çağına ulaşıp 8 dikilitaş dikince tapınağı gömüp yeni bir tepeye geçebilirsin. Kazandığın miras puanlarıyla kalıcı güçler alırsın, ama rakipler de güçlenir.
 
-Sol üstteki görev sıradaki adımı gösterir. Menüden "Boştakiler iş bulsun" seçeneğini açarsan boş kalan toplayıcılar kendiliğinden işe gider.
+Sol üstteki görev sıradaki adımı gösterir. "Otomatik" düğmesini açarsan boş kalan toplayıcılar kendiliğinden işe gider.
 
 ### Kontroller
 
@@ -60,6 +60,16 @@ Klavye kısayolları:
 | Çömlek çağı | Taş sur, kapı, gözcü kulesi | 5 dikilitaş |
 | Bakır çağı | Bakır savaşçı ve sınırsız araştırmalar | 7 dikilitaş |
 
+## Mevsimler ve keşif
+
+Her oyun günü bir mevsimdir ve her dördüncü gün kış gelir. Kışın yabani yiyecek ve tarla yarı verir, ocak iki kat odun yakar, kurtlar çoğalır. Sonbaharda stok yapmak gerekir.
+
+Haritanın karanlık bölgelerinde mağara, ata mezarı, şifalı pınar, obsidyen ocağı, terk edilmiş kamp ve kaya resmi saklıdır. Yanına birini gönderince ödülünü alırsın.
+
+## Zorluk ve başarılar
+
+Sakin, Dengeli ve Çetin olmak üzere üç zorluk var; oyun sırasında menüden değiştirebilirsin. 15 başarının her biri miras puanı verir. Başarılar göçte ve yenilgide kaybolmaz.
+
 ## Yerleşimler
 
 Göbeklitepe, Karahantepe, Sayburç, Nevali Çori, Çayönü, Aşıklı Höyük ve Çatalhöyük. Her birinin su, orman, taş ve av dengesi farklıdır. Harita her yeni oyunda baştan üretilir.
@@ -77,7 +87,7 @@ Oyun gerçek yerlerden ve buluntulardan esinleniyor, ama bir belgesel değil. İ
 | Dosya | İçerik |
 |---|---|
 | `index.html` | Sayfa ve stiller |
-| `data.js` | Çağlar, birimler, yapılar, araştırmalar, yerleşimler |
+| `data.js` | Çağlar, birimler, yapılar, araştırmalar, yerleşimler, mevsimler, başarılar |
 | `sim.js` | Oyun kuralları, harita üretimi, yol bulma, kayıt |
 | `render.js` | Bütün çizimler |
 | `ui.js` | Kontroller, paneller, ses |

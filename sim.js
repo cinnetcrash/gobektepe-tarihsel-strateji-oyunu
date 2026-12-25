@@ -126,7 +126,31 @@ function applyMods() {
     tower: 1 + .35 * n('yilan'), bhp: 1 + .5 * has('kerpic'), vult: 15 * n('akbaba'), pil: (1 - .06 * (p.tas || 0)) * (has('maya') ? .8 : 1),
   };
 }
-const diff = () => 1 + .35 * G.run + .12 * G.campLv;
+const dif = () => DIFS[G.dif === undefined ? 1 : G.dif];
+const diff = () => (1 + .35 * G.run + .12 * G.campLv) * dif().hp;
+const season = () => SEAS[(dayN() - 1) % 4];
+// ---- keşif ----
+function addFind() {
+  const open = G.finds.map(f => f.k), ks = Object.keys(FINDS).filter(k => !open.includes(k)); if (!ks.length) return;
+  for (let i = 0; i < 80; i++) {
+    const x = rnd(3, N - 3) | 0, y = rnd(3, N - 3) | 0, c = ix(x, y), d = Math.hypot(x - HX, y - HY);
+    if (d < 13 || !RC[c] || G.exp[c] || G.occ[c] || G.node[c] || G.finds.some(f => Math.hypot(f.x - x, f.y - y) < 8) || Math.hypot(x - G.camp[0], y - G.camp[1]) < 8) continue;
+    G.finds.push({ k: pick(ks), x, y }); return true;
+  }
+}
+function checkFinds() {
+  for (const f of [...G.finds]) for (const u of G.units) if (u.team === 0 && Math.hypot(u.x - f.x - .5, u.y - f.y - .5) < 1.9) {
+    G.finds.splice(G.finds.indexOf(f), 1); G.st.finds = (G.st.finds || 0) + 1; let s = FINDS[f.k].d;
+    if (f.k === 'magara') for (let i = 0; i < 2; i++) addUnit('insan', u.x, u.y, 0);
+    if (f.k === 'mezar') gain('faith', 45, false);
+    if (f.k === 'terk') { gain('wood', 120, false); gain('food', 90, false); }
+    if (f.k === 'obsidyen') gain('flint', 70, false);
+    if (f.k === 'pinar') { G.buff = Math.max(G.buff, 45); for (const o of G.units) if (o.team === 0) o.hp = maxHp(o); }
+    if (f.k === 'resim') { const busy = G.blds.flatMap(b => b.q.map(q => q.k)), ks = Object.keys(T).filter(k => !T[k].inf && T[k].age <= G.age && !G.tech[k] && !busy.includes(k)); if (ks.length) { const k = pick(ks); G.tech[k] = 1; applyMods(); s = `Duvardaki çizimler bir şey öğretti: ${T[k].n} (${T[k].d})`; } else { gain('faith', 40, false); s = '+40 inanç'; } }
+    emit('find', { ...f, s }); break;
+  }
+}
+function checkAch() { for (const k in ACH) if (!G.ach[k] && ACH[k].t()) { G.ach[k] = 1; G.her += ACH[k].p; emit('ach', k); } }
 const maxHp = u => u.b ? B[u.k].hp * (u.team ? diff() : M.bhp) : U[u.k].hp * (u.team === 0 ? M.hp : u.team === 1 ? .8 + .2 * diff() + .05 * G.raidN : 1);
 
 function newGame(site = 0, carry = {}) {
@@ -134,9 +158,9 @@ function newGame(site = 0, carry = {}) {
   G = {
     v: 1, seed, site, run: carry.run || 0, t: DAY * .07, id: 1, age: 0, lit: false, res: { food: 100, wood: 0, stone: 0, flint: 0, faith: 0 },
     units: [], blds: [], by: new Map(), occ: new Int32Array(N * N), blk: new Uint8Array(N * N), exp: new Uint8Array(N * N), vis: new Uint8Array(N * N), fords: [],
-    tech: {}, tot: [], pend: null, perks: carry.perks || {}, her: carry.her || 0, best: carry.best || { day: 0, pil: 0, runs: 0 }, q: carry.run ? 100 : 0, gq: null,
+    tech: {}, tot: [], pend: null, perks: carry.perks || {}, her: carry.her || 0, dif: carry.dif === undefined ? 1 : carry.dif, ach: carry.ach || {}, finds: [], best: carry.best || { day: 0, pil: 0, runs: 0 }, q: carry.run ? 100 : 0, gq: null,
     raidT: 420, raidN: 0, campLv: 0, campT: 0, camp: null, evT: 200, buff: 0, auto: !!carry.auto, wolfN: 0, inc: { food: 0, wood: 0, stone: 0, flint: 0, faith: 0 }, got: { food: 0, wood: 0, stone: 0, flint: 0, faith: 0 },
-    st: { kill: 0, lost: 0, camps: 0, raids: 0 }, over: false,
+    st: { kill: 0, lost: 0, camps: 0, raids: 0, finds: 0 }, over: false,
   };
   applyMods(); genMap(seed, site);
   for (let i = 0; i < N * N; i++) setBlk(i);
@@ -145,7 +169,7 @@ function newGame(site = 0, carry = {}) {
   if (p.azik) { G.res.food += 100 * p.azik; G.res.wood += 100 * p.azik; G.res.stone += 40 * p.azik; }
   for (let i = 0; i < 4 + (p.soy || 0); i++) { const a = i / (4 + (p.soy || 0)) * 6.283; addUnit('insan', HX + .5 + Math.cos(a) * 2.6, HY + .5 + Math.sin(a) * 2.6, 0); }
   if (p.kor) { G.lit = true; G.age = 1; }
-  placeCamp(); for (let i = 0; i < 5; i++) spawnHerd(); reveal(); flood();
+  placeCamp(); for (let i = 0; i < 5; i++) spawnHerd(); reveal(); flood(); for (let i = 0; i < 6; i++) addFind();
 }
 function addUnit(k, x, y, team) {
   const u = { id: G.id++, k, x, y, team, hp: 1, st: 'idle', cd: 0, f: 1, tt: rnd(9) }; u.hp = maxHp(u); G.units.push(u); G.by.set(u.id, u); return u;
@@ -208,6 +232,7 @@ function ageBlock() {
 }
 function canPlace(k, x, y) {
   const s = B[k].s;
+  if (G.finds.some(f => f.x >= x && f.y >= y && f.x < x + s && f.y < y + s)) return false;
   for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) {
     const c = ix(x + i, y + j); if (!inb(x + i, y + j) || !G.exp[c] || G.occ[c] || G.ter[c] >= 3 || (G.node[c] && NODE[G.node[c].t].blk)) return false;
   }
@@ -298,7 +323,7 @@ function buyPerk(k) { const c = perkCost(k); if (G.her < c || (G.perks[k] || 0) 
 const canBury = () => G.age >= 3 && pillars() >= 8;
 const herGain = () => pillars() * 2 + G.age * 3 + (dayN() >> 1) + G.st.camps * 4 + (pillars() >= 12 ? 8 : 0);
 function carryOver(mult = 1, next = 1) {
-  return { run: G.run + next, perks: G.perks, her: G.her + Math.round(herGain() * mult), auto: G.auto, best: { day: Math.max(G.best.day, dayN()), pil: Math.max(G.best.pil, pillars()), runs: G.best.runs + next } };
+  return { run: G.run + next, perks: G.perks, her: G.her + Math.round(herGain() * mult), auto: G.auto, dif: G.dif, ach: G.ach, best: { day: Math.max(G.best.day, dayN()), pil: Math.max(G.best.pil, pillars()), runs: G.best.runs + next } };
 }
 
 // ---- hasar ----
@@ -394,7 +419,8 @@ function tickUnit(u, dt) {
       if (o === -1) { u.bad++; if (u.bad > 4) stop(u); else nextGather(u); break; }
       if (o) {
         u.act = 1; let v = .95 * dt * M[u.cr] * (G.buff > 0 ? 2 : 1);
-        if (b) { b.wk = (b.wk || 0) + 1; v *= M.farm * (b.wk0 > 3 ? 3 / b.wk0 : 1); } else { v = Math.min(v, n.a); n.a -= v; if (n.a <= 0) { G.node[g.n] = null; setBlk(g.n); emit('node', g.n); } }
+        if (n && (n.t === 'bush' || n.t === 'wheat')) v *= season().plant;
+        if (b) { b.wk = (b.wk || 0) + 1; v *= season().farm * M.farm * (b.wk0 > 3 ? 3 / b.wk0 : 1); } else { v = Math.min(v, n.a); n.a -= v; if (n.a <= 0) { G.node[g.n] = null; setBlk(g.n); emit('node', g.n); } }
         u.ca = (u.ca || 0) + v; u.f = (r[0] + r[2]) / 2 - u.x - ((r[1] + r[3]) / 2 - u.y) >= 0 ? 1 : -1;
         if (u.ca >= M.carry) { u.st = 'ret'; u.path = null; u.w = 0; }
       } else step(u, dt);
@@ -482,7 +508,7 @@ function reveal() {
   for (const b of G.blds) if (b.team === 0) eye(b.x + b.s / 2, b.y + b.s / 2, b.k === 'ocak' ? 9 : B[b.k].vis);
 }
 function raid() {
-  G.raidN++; G.st.raids++; const L = G.raidN, n = Math.min(40, Math.round(1.4 + L * .85 * (.8 + .2 * diff()))), [cx, cy] = G.camp;
+  G.raidN++; G.st.raids++; const L = G.raidN, n = Math.min(40, Math.max(1, Math.round((1.4 + L * .85 * (.8 + .2 * diff())) * dif().size))), [cx, cy] = G.camp;
   for (let i = 0; i < n; i++) { const u = addUnit(i % 3 === 2 && L > 1 ? 'rokcu' : 'rmizrak', cx + rnd(-1, 3), cy + rnd(-1, 3), 1); u.st = 'idle'; }
   if (L % 5 === 0) addUnit('reis', cx + 1, cy + 1, 1);
   emit('raid', n);
@@ -498,7 +524,7 @@ function autoJob(u) {
 function grow() {
   // ağaç, yemiş ve buğday yavaşça geri gelir; taş azalınca yeni damar açılır: oyun tükenmesin
   let st = 0, fl = 0; const trees = [];
-  for (let i = 0; i < N * N; i++) { const n = G.node[i]; if (!n) continue; const near = Math.hypot(i % N - HX, (i / N | 0) - HY) < 20 && G.exp[i] && open(i); if (near && n.t === 'stone') st += n.a; if (near && n.t === 'flint') fl += n.a; if (n.t === 'tree') { trees.push(i); if (n.a < n.m) n.a = Math.min(n.m, n.a + 1); } if ((n.t === 'bush' || n.t === 'wheat') && n.a < n.m) n.a = Math.min(n.m, n.a + 1.6); if (n.t === 'meat' && G.t > n.e) { G.node[i] = null; } }
+  for (let i = 0; i < N * N; i++) { const n = G.node[i]; if (!n) continue; const near = Math.hypot(i % N - HX, (i / N | 0) - HY) < 20 && G.exp[i] && open(i); if (near && n.t === 'stone') st += n.a; if (near && n.t === 'flint') fl += n.a; if (n.t === 'tree') { trees.push(i); if (n.a < n.m) n.a = Math.min(n.m, n.a + 1); } if ((n.t === 'bush' || n.t === 'wheat') && n.a < n.m) n.a = Math.min(n.m, n.a + 1.6 * season().grow); if (n.t === 'meat' && G.t > n.e) { G.node[i] = null; } }
   const sow = (i, t, a) => { if (i >= 0 && !G.node[i] && !G.occ[i] && G.ter[i] < 3 && !G.units.some(u => ix(u.x | 0, u.y | 0) === i) && Math.hypot(i % N - HX, (i / N | 0) - HY) > 5) { G.node[i] = { t, a, m: NODE[t].a }; setBlk(i); emit('node', i); return 1; } };
   for (let k = 0; k < 2; k++) if (trees.length && trees.length < 700) { const c = pick(trees), d = pick(D8), x = c % N + d[0], y = (c / N | 0) + d[1]; if (inb(x, y)) sow(ix(x, y), 'tree', 25); }
   for (const [t, v, n] of [['stone', st, 9], ['flint', fl, 6]]) if (v < (t === 'stone' ? 900 : 250)) { const a = rnd(6.28), d = rnd(9, 16); let ok = 0; for (let k = 0; k < n; k++) { const x = Math.round(HX + Math.cos(a) * d + rnd(-2, 2)), y = Math.round(HY + Math.sin(a) * d + rnd(-2, 2)); if (inb(x, y) && sow(ix(x, y), t, NODE[t].a)) ok = 1; } if (ok) emit('say', t === 'stone' ? 'Yeni bir kireçtaşı damarı ortaya çıktı.' : 'Yeni bir çakmaktaşı yatağı bulundu.'); }
@@ -535,6 +561,7 @@ const Q = [
   { n: 'Bir tarla ve bir ağıl kur', d: 'Yiyecek artık av talihine bağlı değil.', p: () => [Math.min(1, mine('tarla').length) + Math.min(1, mine('agil').length), 2], r: { food: 150 } },
   { n: 'Rakip kampını yık', d: 'Haritanın bir köşesinde. Mini haritada kırmızı.', p: () => [G.st.camps, 1], r: { faith: 60, stone: 150 } },
   { n: '8 dikilitaş dik', d: 'Sonra tapınağı gömüp yeni bir tepeye göçebilirsin.', p: () => [pillars(), 8], r: { faith: 60 } },
+  { n: 'Üç yer keşfet', d: 'Karanlık bölgelere birini gönder.', p: () => [G.st.finds, 3], r: { food: 150, flint: 40 } },
 ];
 function quest() {
   while (G.q < Q.length) { const q = Q[G.q]; if (q.alt && q.alt()) { G.q++; continue; } return q; }
@@ -556,18 +583,20 @@ let tickN = 0;
 function tick(dt) {
   if (G.over) return; G.t += dt; tickN++; budget = 14; const wasDark = G.nt; for (const u of G.units) { u.px = u.x; u.py = u.y; }
   if (G.buff > 0) G.buff -= dt;
-  if (G.lit && dark() > .5) G.res.wood = Math.max(0, G.res.wood - .12 * dt);
+  if (G.lit && dark() > .5) G.res.wood = Math.max(0, G.res.wood - (season().n === 'kış' ? .24 : .12) * dt);
   for (const b of [...G.blds]) tickBld(b, dt);
   for (const u of [...G.units]) if (u.hp > 0) { tickUnit(u, dt); if (u.k === 'saman') gain('faith', .08 * M.faith * dt); }
   separate();
   if (tickN % 8 === 0) reveal();
   if (tickN % 40 === 0) flood();
   G.nt = dark() > .7;
-  if (G.nt && !wasDark) { const n = Math.min(9, 1 + (dayN() >> 1) + G.run); for (let i = 0; i < n; i++) addUnit('kurt', ...edgePos(14), 2); emit('night'); }
-  if (!G.nt && wasDark) { emit('day', dayN()); if (G.units.filter(u => u.team === 2).length < 22) spawnHerd(), spawnHerd(); }
+  if (G.nt && !wasDark) { const n = Math.min(9, 1 + (dayN() >> 1) + G.run + (season().n === 'kış' ? 2 : 0)); for (let i = 0; i < n; i++) addUnit('kurt', ...edgePos(14), 2); emit('night'); }
+  if (!G.nt && wasDark) { emit('day', dayN()); if (G.finds.length < 3) addFind(); if (G.units.filter(u => u.team === 2).length < 22) spawnHerd(), spawnHerd(); }
   if (G.campT > 0) { G.campT -= dt; if (G.campT <= 0) { placeCamp(); G.raidT = 200; emit('camp', 0); } }
-  else if (G.age >= 1) { const o = G.raidT; G.raidT -= dt; if (o > 30 && G.raidT <= 30) emit('raidsoon'); if (G.raidT <= 0) { raid(); G.raidT = Math.max(150, 270 - G.raidN * 4); } }
+  else if (G.age >= 1) { const o = G.raidT; G.raidT -= dt; if (o > 30 && G.raidT <= 30) emit('raidsoon'); if (G.raidT <= 0) { raid(); G.raidT = Math.max(150, 270 - G.raidN * 4) * dif().gap; } }
   if (tickN % 120 === 0) grow();
+  if (tickN % 10 === 0) checkFinds();
+  if (tickN % 50 === 0) checkAch();
   if (tickN % 20 === 0) {
     for (const r of RES) { const d = G.got[r] - (G.lg ? G.lg[r] : 0); G.inc[r] += (d - G.inc[r]) * .02; } G.lg = { ...G.got };
     if (G.auto) for (const u of G.units) if (u.k === 'insan' && u.st === 'idle') { u.il = (u.il || 0) + 1; if (u.il > 2) { u.il = 0; autoJob(u); break; } }
@@ -598,6 +627,8 @@ function load(str) {
   for (const b of G.blds) { G.by.set(b.id, b); for (let j = 0; j < b.s; j++) for (let i = 0; i < b.s; i++) G.occ[ix(b.x + i, b.y + j)] = b.id; }
   for (const u of G.units) { u.tt = rnd(9); G.by.set(u.id, u); if (u.st === 'move') u.st = 'idle'; if (u.st === 'amove') u.st = 'idle'; }
   for (let i = 0; i < N * N; i++) setBlk(i); applyMods(); reveal(); flood();
+  // eski kayıtlar: yeni alanları tamamla
+  if (G.dif === undefined) G.dif = 1; G.ach = G.ach || {}; G.st.finds = G.st.finds || 0; if (!G.finds) { G.finds = []; for (let i = 0; i < 6; i++) addFind(); }
   // yokken biriken pay: en çok 8 saat, son gelirin onda biri
   const s = Math.min(8 * 3600, (Date.now() - o.at) / 1000), got = {};
   if (s > 120) for (const r of RES) { const v = Math.min(1500, Math.floor(s * G.inc[r] * .1)); if (v > 4) { G.res[r] += v; got[r] = v; } }

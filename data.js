@@ -129,3 +129,46 @@ const LORE = [
   ['Nevali Çori', 'Atatürk Barajı’nın suları altında kaldı. Bazı buluntuları Şanlıurfa Müzesi’nde sergileniyor.'],
   ['Çatalhöyük', 'Evler bitişikti, sokak yoktu; içeri damdaki açıklıktan merdivenle girilirdi.'],
 ];
+
+// Her gün bir mevsim. plant: yabani yiyecek, farm: tarla, grow: yenilenme hızı
+const SEAS = [
+  { n: 'ilkbahar', d: 'Yemiş ve buğday iki kat hızlı yenilenir.', plant: 1, farm: 1, grow: 2 },
+  { n: 'yaz', d: 'Tarlalar %25 fazla verir.', plant: 1, farm: 1.25, grow: 1 },
+  { n: 'sonbahar', d: 'Yabani yiyecek toplama %25 hızlı. Kışa hazırlan.', plant: 1.25, farm: 1.1, grow: .6 },
+  { n: 'kış', d: 'Yabani yiyecek ve tarla yarı verir, ocak iki kat odun yakar, kurtlar çoğalır.', plant: .55, farm: .5, grow: .2 },
+];
+
+const DIFS = [
+  { n: 'Sakin', d: 'Küçük ve seyrek akınlar', size: .55, hp: .85, gap: 1.4 },
+  { n: 'Dengeli', d: 'Tasarlanan deneyim', size: 1, hp: 1, gap: 1 },
+  { n: 'Çetin', d: 'Kalabalık ve güçlü akınlar', size: 1.45, hp: 1.15, gap: .85 },
+];
+
+// Haritada keşfedilecek yerler
+const FINDS = {
+  magara: { n: 'Sığınak mağarası', d: 'İçeride saklanan iki kişi klana katıldı.' },
+  mezar: { n: 'Ata mezarı', d: 'Kafatasları özenle dizilmiş. +45 inanç' },
+  terk: { n: 'Terk edilmiş kamp', d: '+120 odun, +90 yiyecek' },
+  pinar: { n: 'Şifalı pınar', d: 'Herkes iyileşti, 45 saniye toplama iki kat.' },
+  obsidyen: { n: 'Obsidyen ocağı', d: '+70 çakmaktaşı' },
+  resim: { n: 'Kaya resmi', d: '' },
+};
+
+// Kalıcı başarılar; p: miras puanı
+const ACH = {
+  ates: { n: 'İlk kıvılcım', d: 'Ateşi yak', p: 1, t: () => G.lit },
+  dost: { n: 'İlk dost', d: 'Bir köpeğin olsun', p: 1, t: () => cntU('kopek') > 0 },
+  tas: { n: 'Taş ayağa kalkar', d: 'İlk dikilitaşı dik', p: 1, t: () => pillars() > 0 },
+  kasif: { n: 'Kâşif', d: 'Bir yerleşimde 5 yer keşfet', p: 2, t: () => G.st.finds >= 5 },
+  kis: { n: 'Kışı atlattık', d: 'İlk kışın sonunu gör', p: 2, t: () => dayN() >= 5 },
+  yirmi: { n: 'Köy olduk', d: '25 kişilik klan', p: 1, t: () => pop() >= 25 },
+  elli: { n: 'Kalabalık ocak', d: '50 kişilik klan', p: 3, t: () => pop() >= 50 },
+  kamp: { n: 'Karşı tepe sustu', d: 'Bir rakip kampını yık', p: 2, t: () => G.st.camps > 0 },
+  avci: { n: 'Usta avcı', d: 'Bir yerleşimde 60 av ve düşman', p: 2, t: () => G.st.kill >= 60 },
+  ambar: { n: 'Dolu ambar', d: 'Aynı anda 2000 yiyecek', p: 1, t: () => G.res.food >= 2000 },
+  bakir: { n: 'Bakırın parıltısı', d: 'Bakır çağına ulaş', p: 3, t: () => G.age >= 5 },
+  cember: { n: 'Tam çember', d: 'On iki dikilitaşı dik', p: 4, t: () => pillars() >= 12 },
+  on: { n: 'On gün', d: 'Bir yerleşimde 10. güne ulaş', p: 2, t: () => dayN() >= 10 },
+  goc: { n: 'Göç yolu', d: 'Tapınağı göm ve göç et', p: 2, t: () => G.run >= 1 },
+  yedi: { n: 'Yedi tepe', d: 'Yedi kez göç et', p: 10, t: () => G.run >= 7 },
+};

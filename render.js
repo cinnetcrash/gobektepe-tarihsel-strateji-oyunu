@@ -110,8 +110,18 @@ function drawTemple(c, X, Y, done, tot) {
   for (const [a, b, h, k] of ps) tpillar(c, x + a, y + b, h, k);
   c.restore();
 }
+const FS = {   // keşif yerleri
+  magara: c => { shadow(c, 4, 2, 32, 13); c.fillStyle = '#9c8a66'; c.beginPath(); c.moveTo(-34, 4); c.bezierCurveTo(-34, -30, -10, -42, 6, -36); c.bezierCurveTo(30, -34, 36, -10, 34, 4); c.ellipse(0, 4, 34, 11, 0, 0, Math.PI); c.fill(); c.fillStyle = '#d8c9a2'; c.beginPath(); c.moveTo(-32, 0); c.bezierCurveTo(-30, -28, -10, -40, 4, -35); c.bezierCurveTo(-8, -26, -16, -14, -17, 6); c.fill(); c.fillStyle = '#1c0f0c'; c.beginPath(); c.moveTo(-12, 13); c.bezierCurveTo(-13, -14, 13, -18, 15, 12); c.fill(); },
+  mezar: c => { shadow(c, 3, 2, 24, 10); stones(c, [[-18, -4], [0, -9], [18, -4], [-20, 4], [20, 4], [-10, 10], [10, 10]], 5, 3); for (const [x, y] of [[-7, -1], [7, -1], [0, 5]]) { ell(c, '#f4ead0', x, y - 4, 5, 4.6); ell(c, '#2a1410', x - 1.8, y - 4, 1.2, 1.3); ell(c, '#2a1410', x + 1.8, y - 4, 1.2, 1.3); } },
+  terk: c => { shadow(c, 3, 2, 28, 11); poly(c, '#8a6a48', -26, 4, 2, 12, -8, -16); poly(c, '#5a3f28', 2, 12, 16, 2, -8, -16); line(c, '#5b3c20', 2, -10, 8, -5, -26); line(c, '#5b3c20', 2, 8, 10, 26, -12); ell(c, '#33261c', 22, 8, 8, 4); stones(c, [[15, 8], [22, 4], [29, 8], [22, 12]], 2.6, 2); },
+  pinar: c => { ell(c, '#b8a988', 0, 0, 30, 15); ell(c, '#3f9a9c', 0, 0, 23, 11); ell(c, '#8fdcd2', -4, -2, 13, 5); stones(c, [[-24, -4], [-12, -11], [8, -12], [23, -5], [25, 5], [-22, 8]], 5, 3); },
+  obsidyen: c => { shadow(c, 3, 2, 26, 11); for (const [x, y, h] of [[-14, 0, 22], [0, 4, 34], [13, 1, 24], [-4, -4, 26]]) { poly(c, '#141218', x, y, x + 9, y - 4, x + 3, y - h); poly(c, '#3a3547', x - 8, y - 3, x, y, x + 3, y - h, x - 2, y - h * .8); line(c, '#b7a8e0', 1.2, x - 1, y - h * .8, x, y - 4); } },
+  resim: c => { shadow(c, 4, 2, 30, 12); poly(c, '#9c8a66', 14, 8, 30, -2, 26, -36, 12, -34); poly(c, '#e0d0a8', -28, 2, 14, 8, 12, -34, -22, -40); c.save(); c.translate(-6, -16); c.scale(2.2, 2.2); relief(c, 'boga'); c.restore(); for (const [x, y] of [[-20, -31], [4, -28]]) ell(c, '#b8402c', x, y, 2.6, 3); },
+};
+const findSpr = k => spr('find' + k, 90, 80, 45, 52, FS[k]);
+const LEAF = [['#4b5a28', '#6f7f36', '#94a04c'], ['#4b5a28', '#6f7f36', '#94a04c'], ['#7a4a1e', '#b8702a', '#e0a040'], ['#5f6a58', '#a9b3a6', '#f2f5f2']];
 const NS = {
-  tree(v) { return spr('tree' + v, 70, 84, 35, 70, c => { const s = [1, .86, 1.12][v]; shadow(c, 4, 1, 20 * s, 9 * s); c.scale(s, s); line(c, '#5a3c22', 5, 0, 0, -1, -16); line(c, '#5a3c22', 3, -1, -14, -9, -26); line(c, '#5a3c22', 3, -1, -14, 8, -27); line(c, '#83603a', 1.4, -1.6, -1, -2.6, -14); const L = [[-10, -28, 11], [9, -29, 12], [0, -38, 13], [-3, -24, 9]]; for (const [x, y, r] of L) ell(c, '#4b5a28', x + 1.6, y + 2, r, r * .8); for (const [x, y, r] of L) ell(c, '#6f7f36', x, y, r * .92, r * .72); for (const [x, y, r] of L) ell(c, '#94a04c', x - r * .3, y - r * .28, r * .5, r * .34); for (const [x, y] of [[-12, -24], [4, -26], [10, -33], [-3, -40], [-6, -31]]) ell(c, '#d98a5a', x, y, 1.6, 1.4); }); },
+  tree(v) { const se = (dayN() - 1) % 4, F = LEAF[se]; return spr('tree' + v + (se < 2 ? 0 : se), 70, 84, 35, 70, c => { const s = [1, .86, 1.12][v]; shadow(c, 4, 1, 20 * s, 9 * s); c.scale(s, s); line(c, '#5a3c22', 5, 0, 0, -1, -16); line(c, '#5a3c22', 3, -1, -14, -9, -26); line(c, '#5a3c22', 3, -1, -14, 8, -27); line(c, '#83603a', 1.4, -1.6, -1, -2.6, -14); const L = [[-10, -28, 11], [9, -29, 12], [0, -38, 13], [-3, -24, 9]]; for (const [x, y, r] of L) ell(c, F[0], x + 1.6, y + 2, r, r * .8); for (const [x, y, r] of L) ell(c, F[1], x, y, r * .92, r * .72); for (const [x, y, r] of L) ell(c, F[2], x - r * .3, y - r * .28, r * .5, r * .34); if (se < 2) for (const [x, y] of [[-12, -24], [4, -26], [10, -33], [-3, -40], [-6, -31]]) ell(c, '#d98a5a', x, y, 1.6, 1.4); }); },
   bush(v) { return spr('bush' + v, 48, 40, 24, 28, c => { shadow(c, 2, 1, 14, 6); for (const [x, y, r] of [[-7, -5, 8], [7, -5, 8], [0, -10, 9]]) { ell(c, '#4d5c2a', x + 1, y + 1.4, r, r * .78); ell(c, '#7b8a3c', x, y, r * .86, r * .64); } if (v) for (const [x, y] of [[-9, -6], [-3, -11], [3, -5], [8, -8], [0, -15], [-6, -2], [10, -3], [5, -12]]) { ell(c, '#b3263a', x, y, 2, 1.9); ell(c, '#f08a86', x - .5, y - .6, .7, .6); } }); },
   wheat(v) { return spr('wheat' + v, 48, 36, 24, 26, c => { for (let i = 0; i < 13; i++) { const x = (i * 7.3 % 22) - 11, y = (i * 5.1 % 9) - 4, h = 9 + i * 3 % 6, k = (i % 3 - 1) * 2; line(c, '#b48a34', 1.1, x, y, x + k, y - h); if (v) ell(c, '#ecc25c', x + k, y - h - 1, 1.4, 3, k * .12); } }); },
   stone(v) { return spr('stone' + v, 66, 52, 33, 36, c => { const s = [.72, .9, 1.08][v]; c.scale(s, s); shadow(c, 4, 2, 24, 11); poly(c, '#a8987a', 2, 11, 25, -1, 21, -18, 4, -10); poly(c, '#d5c8a6', -26, 0, 2, 11, 4, -10, -19, -17); poly(c, '#f4ead0', -19, -17, 4, -10, 21, -18, 0, -27); line(c, '#8a7a5a', 1, -10, 5, -7, -12); line(c, '#8a7a5a', 1, 12, 5, 13, -12); poly(c, '#c5b792', 12, 15, 24, 10, 24, 4, 13, 7); poly(c, '#ece0c0', 13, 7, 24, 4, 18, 1, 8, 4); }); },
@@ -169,15 +179,18 @@ function draw(ui) {
   c.setTransform(DPR, 0, 0, DPR, 0, 0); c.fillStyle = '#2c1612'; c.fillRect(0, 0, W, H);
   const base = () => c.setTransform(DPR * z, 0, 0, DPR * z, DPR * (W / 2 - cam.x * z), DPR * (H / 2 - cam.y * z));
   base(); c.drawImage(ground, -N * TW, 0);
+  const se = (dayN() - 1) % 4, tint = ['rgba(120,170,60,.1)', '', 'rgba(200,110,30,.16)', 'rgba(238,243,248,.5)'][se]; if (tint) poly(c, tint, 0, 0, N * TW, N * TH, 0, 2 * N * TH, -N * TW, N * TH);
   const vx0 = cam.x - W / 2 / z - 90, vx1 = cam.x + W / 2 / z + 90, vy0 = cam.y - H / 2 / z - 60, vy1 = cam.y + H / 2 / z + 110, on = (x, y) => x > vx0 && x < vx1 && y > vy0 && y < vy1;
   for (const [x, y] of waterT) { if ((x * 3 + y * 5) % 4) continue; const [a, b] = iso(x + .5, y + .5); if (on(a, b)) { const s = calm ? 0 : Math.sin(t * 1.3 + x + y * 2); line(c, `rgba(214,240,228,${.18 + s * .12})`, 1.4, a - 9 + s * 4, b, a + 7 + s * 4, b); } }
   const L = [];
   for (let i = 0; i < N * N; i++) { const n = G.node[i]; if (!n || !G.exp[i]) continue; const x = i % N, y = i / N | 0, [a, b] = iso(x + .5, y + .5); if (on(a, b)) L.push([x + y + 1, 0, n, a, b, i]); }
+  for (const f of G.finds) if (G.exp[ix(f.x, f.y)]) { const [a, b] = iso(f.x + .5, f.y + .5); if (on(a, b)) L.push([f.x + f.y + 1, 3, f, a, b]); }
   for (const b of G.blds) { const [x, y] = iso(b.x + b.s / 2, b.y + b.s / 2); if (on(x, y) && (b.team === 0 || G.exp[ix(b.x, b.y)])) { if (B[b.k].walk) L.push([0, 1, b, x, y]); else if (b.k === 'tapinak') L.push([b.x + b.y + 2, 1, b, x, y]); else L.push([b.x + b.y + b.s, 1, b, x, y]); } }
   for (const u of G.units) { if (u.team && !G.vis[ix(u.x | 0, u.y | 0)]) continue; const [ax, ay] = at(u), [x, y] = iso(ax, ay); if (on(x, y)) L.push([ax + ay, 2, u, x, y]); }
   L.sort((a, b) => a[0] - b[0]);
   for (const [, k, o, x, y, i] of L) {
-    if (k === 0) { if (ui.hov === i) ell(c, 'rgba(255,240,200,.35)', x, y, 22, 11); blit(c, nodeSpr(o, i), x, y); }
+    if (k === 3) { const g = calm ? .5 : .5 + Math.sin(t * 2.5) * .25; c.strokeStyle = `rgba(255,236,150,${g})`; c.lineWidth = 2.5; c.beginPath(); c.ellipse(x, y, 42, 21, 0, 0, 7); c.stroke(); blit(c, findSpr(o.k), x, y); }
+    else if (k === 0) { if (ui.hov === i) ell(c, 'rgba(255,240,200,.35)', x, y, 22, 11); blit(c, nodeSpr(o, i), x, y); }
     else if (k === 1) {
       if (ui.sel.has(o.id)) { c.strokeStyle = o.team ? '#ff5a3c' : '#fff3c8'; c.lineWidth = 2; const s = o.s * TW, q = s / 2; c.beginPath(); c.moveTo(x, y - q); c.lineTo(x + s, y); c.lineTo(x, y + q); c.lineTo(x - s, y); c.closePath(); c.stroke(); }
       if (o.prog < 1) { const s = o.s * TW; poly(c, 'rgba(120,84,48,.55)', x, y - s / 2, x + s, y, x, y + s / 2, x - s, y); c.save(); c.globalAlpha = .3 + .7 * o.prog; }
@@ -217,6 +230,10 @@ function draw(ui) {
     if (G.lit) { const [sx, sy] = toScr(HX + .5, HY + .5), R = lightR() * TW * z * fl; c.save(); c.setTransform(DPR, 0, 0, DPR * .55, DPR * sx, DPR * sy); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, `rgba(255,130,40,${.34 * dk})`); g.addColorStop(1, 'rgba(255,90,20,0)'); c.fillStyle = g; c.fillRect(-R, -R, R * 2, R * 2); c.restore(); }
   }
   c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (!calm && (se === 3 || se === 2)) {   // kar ve savrulan yaprak
+    c.fillStyle = se === 3 ? 'rgba(255,255,255,.8)' : 'rgba(216,132,48,.75)'; const n = se === 3 ? 90 : 16;
+    for (let i = 0; i < n; i++) { const r = 1 + i % 3 * .7, x = ((i * 137.5 + Math.sin(t * .8 + i) * 26 + t * (se === 3 ? 14 : 46) - cam.x * z * .4) % W + W) % W, y = ((i * 71.3 + t * (34 + i % 5 * 9) - cam.y * z * .4) % H + H) % H; if (se === 3) { c.fillRect(x, y, r * 1.4, r * 1.4); } else { c.beginPath(); c.ellipse(x, y, 4, 1.8, t * 2 + i, 0, 7); c.fill(); } }
+  }
   if (ui.box) { const b = ui.box; c.fillStyle = 'rgba(255,243,200,.14)'; c.strokeStyle = '#fff3c8'; c.lineWidth = 1.5; c.fillRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); c.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); }
 }
 function drawMini(m) {
@@ -225,6 +242,7 @@ function drawMini(m) {
   for (let i = 0; i < N * N; i++) { const n = G.node[i]; if (n && G.exp[i]) { c.fillStyle = { tree: '#5c6b2c', bush: '#b3263a', wheat: '#ecc25c', stone: '#fff8e4', flint: '#2b2a31', meat: '#8f3b2a' }[n.t]; c.fillRect(i % N, i / N | 0, 1, 1); } }
   c.drawImage(fogC, 0, 0);
   for (const b of G.blds) if (b.team === 0 || G.exp[ix(b.x, b.y)]) { c.fillStyle = b.team ? '#ff4a2c' : '#fff3c8'; c.fillRect(b.x - .4, b.y - .4, b.s + .8, b.s + .8); }
+  for (const f of G.finds) if (G.exp[ix(f.x, f.y)]) { c.fillStyle = '#6ff0e0'; c.fillRect(f.x - 1, f.y - 1, 3, 3); }
   if (G.campT <= 0 && G.raidN) { c.fillStyle = '#ff4a2c'; c.fillRect(G.camp[0] - 1, G.camp[1] - 1, 3.5, 3.5); }
   for (const u of G.units) if (u.team === 0 || G.vis[ix(u.x | 0, u.y | 0)]) { c.fillStyle = u.team === 0 ? '#ffb13d' : u.team === 1 || u.k === 'kurt' ? '#ff2c10' : '#e8d9b0'; c.fillRect(u.x - .7, u.y - .7, 1.5, 1.5); }
   c.setTransform(1, 0, 0, 1, 0, 0); c.strokeStyle = '#fff3c8'; c.lineWidth = 2; const sx = w / (2 * N * TW), sy = h / (2 * N * TH); c.strokeRect((cam.x - W / 2 / cam.z) * sx + w / 2, (cam.y - H / 2 / cam.z) * sy, W / cam.z * sx, H / cam.z * sy);
