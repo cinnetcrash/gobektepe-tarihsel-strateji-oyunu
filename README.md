@@ -1,1 +1,85 @@
-# gobektepe-tarihsel-strateji-oyunu
+# Taş Tepeler
+
+Göbeklitepe'de geçen, tarayıcıda oynanan izometrik bir gerçek zamanlı strateji oyunu. Age of Empires tarzında, ama çok daha erken başlıyor: karanlıkta dört insan ve sönük bir ocakla.
+
+Önce ateşi yakar, sonra kampını büyütür, dikilitaşları diker ve akınlara karşı koyarsın. Oyunun sonu yok: tapınağı gömüp yeni bir tepeye göçer, ata mirasınla yeniden başlarsın.
+
+Oyun Türkçe ve tek kişilik. Bilgisayarda ve telefonda çalışır.
+
+## Çalıştırma
+
+Kurulum ya da derleme gerekmez. Depoyu indirip `index.html` dosyasını tarayıcıda aç. Yerel bir sunucuyla çalıştırmak istersen:
+
+```bash
+python3 -m http.server 8000
+```
+
+Ardından tarayıcıda `http://localhost:8000` adresine git.
+
+## Nasıl oynanır
+
+1. **Topla.** Bir toplayıcı seç, ağaca, yemiş çalısına ya da çakmaktaşına gönder.
+2. **Ateşi yak.** 20 odun ve 10 çakmaktaşı birikince ocağı seçip "Ateşi yak" düğmesine bas. İşaret turuncu bölgedeyken üç kez vur.
+3. **Kampı büyüt.** Ocaktan toplayıcı yetiştir. Kulübe nüfus sınırını artırır, ambar taşıma yolunu kısaltır.
+4. **Savun.** İlk akın ateşten yaklaşık yedi dakika sonra gelir. Av kampı kurup savaşçı yetiştir. Geceleri ışığın dışında kurtlar dolaşır.
+5. **Dikilitaşları dik.** Dikilitaş çağında tapınak çemberini kur. Diktiğin her taş için üç hayvandan birini seçersin; hayvanın gücü o yerleşim boyunca sürer.
+6. **Göç et.** Tarım çağına ulaşıp 8 dikilitaş dikince tapınağı gömüp yeni bir tepeye geçebilirsin. Kazandığın miras puanlarıyla kalıcı güçler alırsın, ama rakipler de güçlenir.
+
+Sol üstteki görev sıradaki adımı gösterir. Menüden "Boştakiler iş bulsun" seçeneğini açarsan boş kalan toplayıcılar kendiliğinden işe gider.
+
+### Kontroller
+
+| İşlem | Fare ve klavye | Dokunmatik |
+|---|---|---|
+| Seç | Sol tık | Dokun |
+| Grup seç | Sürükle | "Alan seç" açıkken sürükle |
+| Aynı türü seç | Çift tık | Çift dokun |
+| Emir ver | Sağ tık | Seçtikten sonra hedefe dokun |
+| Haritayı kaydır | Ok tuşları veya orta tuşla sürükle | Parmakla sürükle |
+| Yakınlaştır | Tekerlek | İki parmak |
+| Yapı yerleştir | Sol tık | Yere dokun, onaylamak için aynı yere tekrar dokun |
+
+Klavye kısayolları:
+
+- `Boşluk`: duraklat
+- `H`: ocağa dön
+- `.`: sıradaki boşta toplayıcı
+- `,`: bütün savaşçılar
+- `Ctrl` + `1`–`9`: grup kur, `1`–`9`: grubu çağır
+- `Esc`: seçimi ya da yerleştirmeyi iptal et
+- Paneldeki harfler: o düğmenin işlemi
+
+## Çağlar
+
+| Çağ | Ne getirir | Geçiş koşulu (kaynaklara ek) |
+|---|---|---|
+| Ateşten önce | Toplayıcılar ve sönük ocak | |
+| Ateş çağı | Kulübe, ambar, av kampı, mızraklı | Ateşi yakmak |
+| Dikilitaş çağı | Tapınak çemberi, atölye, okçu, şaman, köpek | 8 kişi |
+| Tarım çağı | Siyez tarlası ve ağıl | 3 dikilitaş |
+| Çömlek çağı | Taş sur, kapı, gözcü kulesi | 5 dikilitaş |
+| Bakır çağı | Bakır savaşçı ve sınırsız araştırmalar | 7 dikilitaş |
+
+## Yerleşimler
+
+Göbeklitepe, Karahantepe, Sayburç, Nevali Çori, Çayönü, Aşıklı Höyük ve Çatalhöyük. Her birinin su, orman, taş ve av dengesi farklıdır. Harita her yeni oyunda baştan üretilir.
+
+## Kayıt
+
+Oyun 15 saniyede bir tarayıcıya otomatik kaydedilir. Tarayıcı verilerini silersen ya da başka bir cihaza geçersen ilerleme taşınmaz.
+
+## Tarih ve kurgu
+
+Oyun gerçek yerlerden ve buluntulardan esinleniyor, ama bir belgesel değil. İnsanlar ateşi Göbeklitepe'den yüz binlerce yıl önce denetim altına almıştı. Tapınağın bilerek gömüldüğü görüşü de tartışmalı. Oyun menüsündeki "Taşların hikâyesi" bölümü gerçekle kurguyu ayırır.
+
+## Dosyalar
+
+| Dosya | İçerik |
+|---|---|
+| `index.html` | Sayfa ve stiller |
+| `data.js` | Çağlar, birimler, yapılar, araştırmalar, yerleşimler |
+| `sim.js` | Oyun kuralları, harita üretimi, yol bulma, kayıt |
+| `render.js` | Bütün çizimler |
+| `ui.js` | Kontroller, paneller, ses |
+
+Oyun saf JavaScript ve Canvas ile yazıldı; görseller ve sesler kodla üretilir. Dışarıdan yalnızca Google Fonts yazı tipleri yüklenir.
