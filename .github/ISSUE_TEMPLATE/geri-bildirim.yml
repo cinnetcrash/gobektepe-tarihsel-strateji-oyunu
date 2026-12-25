@@ -1,0 +1,32 @@
+name: Geri bildirim
+description: Bir hata, takıldığın bir yer ya da bir öneri
+title: "[Beta] "
+body:
+  - type: markdown
+    attributes:
+      value: Teşekkürler! Bu form herkese açıktır, kişisel bilgi yazma.
+  - type: textarea
+    id: ne
+    attributes:
+      label: Ne oldu ya da nerede takıldın?
+      description: Hataysa, hemen öncesinde ne yaptığını da yaz.
+    validations:
+      required: true
+  - type: input
+    id: birakma
+    attributes:
+      label: Oyunu ne zaman bıraktın?
+      placeholder: "Örnek: ikinci akından sonra"
+  - type: dropdown
+    id: tekrar
+    attributes:
+      label: Tekrar açar mıydın?
+      options:
+        - Evet
+        - Belki
+        - Hayır
+  - type: textarea
+    id: durum
+    attributes:
+      label: Oyun bilgisi
+      description: Oyundan açtıysan kendiliğinden dolar.

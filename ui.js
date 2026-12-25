@@ -115,24 +115,54 @@ function totems() {
   MB.querySelectorAll('canvas').forEach(c => { const x = c.getContext('2d'); tpillar(x, 112, 248, 225, c.dataset.k); });
 }
 function event(k) { const e = EV[k]; if (modalOpen) return; modal(`<h2>${e.n}</h2><p>${e.d}</p>${e.o.map((o, i) => `<button class="btn" data-a="o:${i}">${o[0]}</button>`).join('')}`, { o(i) { const r = e.o[i][1](); close(); say(r, 0, 5000); } }, 1); }
-function over() { const g = Math.round(herGain() / 2); modal(`<h2>Ocak söndü</h2><p>Kamp dağıldı, ama közü taşıyanlar kurtuldu. ${dayN()} gün dayandın, ${pillars()} dikilitaş diktin. Klan ${g} miras puanı ile yeniden başlayacak.</p><button class="btn go" data-a="re">Yeni bir ocak kur</button>`, { re() { const c = carryOver(.5, 0); newGame(G.site, c); close(); begin(); } }, 1); }
+function over() { const g = Math.round(herGain() / 2); modal(`<h2>Ocak söndü</h2><p>Kamp dağıldı, ama közü taşıyanlar kurtuldu. ${dayN()} gün dayandın, ${pillars()} dikilitaş diktin. Klan ${g} miras puanı ile yeniden başlayacak.</p><button class="btn go" data-a="re">Yeni bir ocak kur</button><a class="btn mid" href="${esc(issueUrl())}" target="_blank" rel="noopener">Ne oldu, bize yaz (GitHub)</a>`, { re() { const c = carryOver(.5, 0); newGame(G.site, c); close(); begin(); } }, 1); }
 function bury() {
   let s = (G.site + 1) % SITES.length, L = () => SITES.map((x, i) => `<button data-a="s:${i}" class="${i === s ? 'on' : ''}"><b>${x.n}</b>${x.p}. ${x.d}</button>`).join('');
   modal(`<h2>Tapınağı göm ve göç et</h2><p>Çember toprakla örtülür, klan yeni bir tepeye yürür. Yapılar ve bilgiler geride kalır; ata mirası seninle gelir. Rakipler her göçte güçlenir.</p><p><b>+${herGain()} miras puanı</b></p><div class="sites">${L()}</div><button class="btn go" data-a="go">Göç et</button>`, { s(i) { s = +i; MB.querySelector('.sites').innerHTML = L(); }, go() { const c = carryOver(); newGame(s, c); close(); begin(); menu('miras'); } });
 }
+// ---- beta: geri bildirim ve kayıt kodu ----
+let lastErr = ''; addEventListener('error', e => { if (e.message) lastErr = `${e.message} (${String(e.filename || '').split('/').pop().split('?')[0]}:${e.lineno})`.slice(0, 200); });
+const info = () => `Sürüm ${VER}\n${SITES[G.site].n}, ${dayN()}. gün, ${AGES[G.age].n}, ${DIFS[G.dif].n}, ${G.run} göç\n${coarse ? 'Dokunmatik' : 'Fare'}, ekran ${W}×${H}${lastErr ? '\nSon hata: ' + lastErr : ''}`;
+const issueUrl = () => `${REPO}/issues/new?template=geri-bildirim.yml&durum=${encodeURIComponent(info())}`;
+async function copy(el, b) { let ok = false; try { await navigator.clipboard.writeText(el.value); ok = true; } catch { el.focus(); el.select(); try { ok = document.execCommand('copy'); } catch { } } b.textContent = ok ? 'Kopyalandı' : 'Kopyalanamadı: metni elle seçip kopyala'; }
+const b64 = a => { let s = ''; for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode(...a.subarray(i, i + 8192)); return btoa(s); };
+async function encode(s) { const a = new TextEncoder().encode(s); if (!window.CompressionStream) return 'TT0.' + b64(a); return 'TT1.' + b64(new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())); }
+async function decode(c) {
+  c = c.replace(/\s+/g, ''); const m = /^TT([01])\.([A-Za-z0-9+/=]+)$/.exec(c); if (!m || c.length > 2e6) throw new Error('Bu bir kayıt kodu değil. Kodun başındaki “TT” dahil hepsini yapıştır.');
+  const a = Uint8Array.from(atob(m[2]), x => x.charCodeAt(0)); if (m[1] === '0') return new TextDecoder().decode(a);
+  if (!window.DecompressionStream) throw new Error('Bu tarayıcı kodu açamıyor. Tarayıcını güncelleyip yeniden dene.');
+  const r = new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip')).getReader(), d = new TextDecoder(); let s = ''; for (; ;) { const { done, value } = await r.read(); if (done) return s + d.decode(); s += d.decode(value, { stream: true }); if (s.length > 4e6) { r.cancel(); throw new Error('Kayıt çok büyük.'); } }
+}
+async function codeOut() {
+  const c = await encode(save());
+  modal(`<h2>Kayıt kodu</h2><p>Bu kod oyununun şu anki hâli. Öbür cihazda “Kayıt koduyla devam et” deyip yapıştır. Oradaki ilerleme buraya kendiliğinden dönmez.</p><textarea id="code" readonly rows="5" aria-label="Kayıt kodu">${c}</textarea><button class="btn go" data-a="cp">Kodu kopyala</button><button class="btn mid" data-a="in">Başka bir kod yükle</button>`, { cp(v, b) { copy($('code'), b); }, in: codeIn });
+}
+function codeIn() {
+  modal(`<h2>Kayıt koduyla devam et</h2><p>${started || store.get(KEY) ? 'Bu tarayıcıdaki oyunun yerine geçer. Onu da saklamak istersen önce kendi kodunu kopyala.' : 'Öbür cihazda kopyaladığın kodu yapıştır.'}</p><textarea id="code" rows="5" aria-label="Kayıt kodu" autocomplete="off" spellcheck="false" placeholder="TT1.…"></textarea><p id="cerr" role="alert"></p><button class="btn go" data-a="ok">Kaydı yükle</button>`, {
+    async ok(v, b) {
+      b.disabled = true; const old = G, was = started;
+      try {
+        const s = await decode($('code').value); let o; try { checkSave(s); started = false; o = load(s); for (let i = 0; i < 40; i++) tick(.05); o = load(s); } catch { throw new Error('Kod eksik ya da bozuk. Hepsini kopyaladığından emin ol.'); } finally { started = was; }
+        onClose = null; if (known) cloudOk = true; $('title').hidden = true; close(); begin(); say('Kayıt yüklendi'); if (G.pend) totems();
+      } catch (e) { G = old; if (old) applyMods(); if ($('cerr')) $('cerr').textContent = e instanceof DOMException || e instanceof TypeError ? 'Kod eksik ya da bozuk. Hepsini kopyaladığından emin ol.' : e.message; b.disabled = false; }
+    }
+  }); $('code').focus();
+}
 function menu(tab = 'ayar') {
-  const tabs = { ayar: 'Oyun', miras: 'Ata mirası', basari: 'Başarılar', yardim: 'Nasıl oynanır', bilgi: 'Taşların hikâyesi' };
+  const tabs = { ayar: 'Oyun', miras: 'Ata mirası', basari: 'Başarılar', yardim: 'Nasıl oynanır', geri: 'Geri bildirim', bilgi: 'Taşların hikâyesi' };
   const body = {
-    ayar: () => `<div class="row"><div><b>Ses</b><span>Davul, kaval ve ateş çıtırtısı</span></div><button data-a="snd">${snd.on ? 'Açık' : 'Kapalı'}</button></div><div class="row"><div><b>Boştakiler iş bulsun</b><span>Boş kalan toplayıcı en çok gereken kaynağa gider</span></div><button data-a="auto">${G.auto ? 'Açık' : 'Kapalı'}</button></div><div class="row"><div><b>Zorluk: ${DIFS[G.dif].n}</b><span>${DIFS[G.dif].d}</span></div><button data-a="dif">Değiştir</button></div><div class="row"><div><b>Kayıt</b><span>${esc(saveInfo)}</span></div><button data-a="save">Şimdi kaydet</button></div><div class="row"><div><b>${SITES[G.site].n}, ${dayN()}. gün</b><span>${pillars()} dikilitaş, ${G.st.kill} av ve düşman, ${G.st.camps} yıkılan kamp, ${G.run} göç. En uzun: ${Math.max(G.best.day, dayN())} gün</span></div></div><div class="row"><div><b>Bu yerleşimi bırak</b><span>Aynı tepede baştan başlar, miras korunur</span></div><button data-a="reset">Baştan başla</button></div>`,
+    ayar: () => `<div class="row"><div><b>Ses</b><span>Davul, kaval ve ateş çıtırtısı</span></div><button data-a="snd">${snd.on ? 'Açık' : 'Kapalı'}</button></div><div class="row"><div><b>Boştakiler iş bulsun</b><span>Boş kalan toplayıcı en çok gereken kaynağa gider</span></div><button data-a="auto">${G.auto ? 'Açık' : 'Kapalı'}</button></div><div class="row"><div><b>Zorluk: ${DIFS[G.dif].n}</b><span>${DIFS[G.dif].d}</span></div><button data-a="dif">Değiştir</button></div><div class="row"><div><b>Kayıt</b><span>${esc(saveInfo)}</span></div><button data-a="save">Şimdi kaydet</button></div><div class="row"><div><b>Başka cihaza taşı</b><span>Kayıt kodunu kopyala, öbür cihazda yapıştır</span></div><button data-a="kod">Kayıt kodu</button></div><div class="row"><div><b>${SITES[G.site].n}, ${dayN()}. gün</b><span>${pillars()} dikilitaş, ${G.st.kill} av ve düşman, ${G.st.camps} yıkılan kamp, ${G.run} göç. En uzun: ${Math.max(G.best.day, dayN())} gün</span></div></div><div class="row"><div><b>Bu yerleşimi bırak</b><span>Aynı tepede baştan başlar, miras korunur</span></div><button data-a="reset">Baştan başla</button></div><p class="ver">Taş Tepeler ${VER}</p>`,
+    geri: () => `<p>Oyun beta aşamasında. Nerede takıldığını ya da neyin bozulduğunu yazarsan düzeltebiliriz.</p><a class="btn go" href="${esc(issueUrl())}" target="_blank" rel="noopener">GitHub’da form aç</a><p>Form GitHub hesabı ister ve herkese açıktır. Hesabın yoksa aşağıdaki bilgiyi kopyala, notunla birlikte sana linki gönderen kişiye yolla.</p><textarea id="inf" readonly rows="4" aria-label="Oyun bilgisi">${esc(info())}</textarea><button class="btn mid" data-a="cpi">Bilgiyi kopyala</button>`,
     miras: () => `<p>Harcanabilir puan: <b>${G.her}</b>. Puan, başarılardan ve tapınağı gömüp göçünce kazanılır (şimdi göçsen +${herGain()}).${canBury() ? '' : ' Göç için Tarım çağı ve 8 dikilitaş gerekli.'}</p>${canBury() ? '<button class="btn go" data-a="bury">Tapınağı göm ve göç et</button>' : ''}` + Object.entries(PERKS).map(([k, p]) => { const l = G.perks[k] || 0, m = l >= p.max; return `<div class="row"><div><b>${p.n}${l ? ' ' + l : ''}</b><span>${p.d}${['soy', 'azik', 'kor'].includes(k) ? ' (sonraki yerleşimde)' : ''}</span></div><button data-a="perk:${k}" ${m || G.her < perkCost(k) ? 'disabled' : ''}>${m ? 'Tamam' : perkCost(k) + ' puan'}</button></div>`; }).join(''),
     basari: () => `<p>${Object.keys(ACH).filter(k => G.ach[k]).length}/${Object.keys(ACH).length} tamam. Her başarı miras puanı verir; göçte ve yenilgide kaybolmaz.</p>` + Object.entries(ACH).map(([k, a]) => `<div class="row ${G.ach[k] ? '' : 'todo'}"><div><b>${a.n}</b><span>${a.d}</span></div><strong>${G.ach[k] ? 'Tamam' : '+' + a.p}</strong></div>`).join(''),
     yardim: () => `<div class="row"><div><b>Mevsimler</b><span>Her gün bir mevsimdir. Dördüncü gün kış gelir: yabani yiyecek ve tarla yarı verir, ocak daha çok odun yakar. Sonbaharda yiyecek ve odun biriktir.</span></div></div><div class="row"><div><b>Keşif</b><span>Karanlık bölgelerde mağara, pınar, obsidyen ocağı gibi yerler saklı. Bulunca parlar; yanına birini gönder, ödülünü al.</span></div></div><div class="row"><div><b>Fare</b><span>Sol tık seçer, sürükleyince alan seçer. Sağ tık emir verir: topla, saldır, kur, yürü. Tekerlek yakınlaştırır, orta tuş haritayı kaydırır. Çift tık ekrandaki aynı türü seçer.</span></div></div><div class="row"><div><b>Dokunmatik</b><span>Dokun ve seç, sonra hedefe dokun. Parmakla kaydır, iki parmakla yakınlaştır. “Alan seç” açıkken sürükleyerek grup seçilir.</span></div></div><div class="row"><div><b>Klavye</b><span>Ok tuşları haritayı kaydırır. Harfler paneldeki işlemlerdir. H ocağa döner, nokta boştaki toplayıcıyı, virgül savaşçıları seçer. Ctrl+1–9 grup kurar, 1–9 çağırır. Boşluk duraklatır.</span></div></div><div class="row"><div><b>Döngü</b><span>Ateşi yak, klanı büyüt, tapınağı kur, dikilitaşları dik, akınları püskürt. Sekiz taştan sonra tapınağı gömüp yeni bir tepeye göç et; ata mirasıyla daha güçlü başla. Kaynaklar yenilenir, oyunun sonu yoktur.</span></div></div>`,
     bilgi: () => LORE.map(([a, b]) => `<div class="row"><div><b>${a}</b><span>${b}</span></div></div>`).join(''),
   };
   modal(`<h2>${tabs[tab]}</h2><div class="tabs">${Object.entries(tabs).map(([k, v]) => `<button data-a="tab:${k}" class="${k === tab ? 'on' : ''}">${v}</button>`).join('')}</div>${body[tab]()}`, {
-    tab: menu, snd() { snd.on = !snd.on; store.set('tt-snd', snd.on ? '1' : '0'); menu('ayar'); }, auto() { G.auto = !G.auto; menu('ayar'); }, dif() { G.dif = (G.dif + 1) % 3; menu('ayar'); }, save() { persist(true).then(() => menu('ayar')); }, perk(k) { if (buyPerk(k)) sfx('good'); menu('miras'); }, bury,
+    tab: menu, kod: codeOut, cpi(v, b) { copy($('inf'), b); }, snd() { snd.on = !snd.on; store.set('tt-snd', snd.on ? '1' : '0'); menu('ayar'); }, auto() { G.auto = !G.auto; menu('ayar'); }, dif() { G.dif = (G.dif + 1) % 3; menu('ayar'); }, save() { persist(true).then(() => menu('ayar')); }, perk(k) { if (buyPerk(k)) sfx('good'); menu('miras'); }, bury,
     reset(v, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Emin misin?'; return; } const c = carryOver(0, 0); newGame(G.site, c); close(); begin(); }
   });
+  MB.querySelector('.tabs .on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 
 // ---- panel ----
@@ -187,13 +217,44 @@ const hideTip = () => { $('tip').style.display = 'none'; };
 $('acts').addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('.act'); if (!b) return; const a = acts[b.dataset.i], w = a.why && a.why(), t = $('tip'); t.innerHTML = `<b>${a.n}</b>${a.d || ''}${w ? `<br><b>${w}</b>` : ''}`; t.style.display = 'block'; const r = b.getBoundingClientRect(); t.style.left = clamp(r.left, 8, W - 270) + 'px'; t.style.top = r.top - t.offsetHeight - 8 + 'px'; });
 $('acts').addEventListener('pointerout', hideTip);
 
+// ---- rehber: ilk beş dakika, her adımda bir ok ----
+const near = r => nearNode(HX, HY, n => NODE[n.t].r === r, 30), nodeAt = r => { const c = near(r); return c < 0 ? null : { x: c % N + .5, y: (c / N | 0) + .5, h: r === 'wood' ? 34 : 18, cmd: 1 }; };
+const man = u => u && { x: u.x, y: u.y, h: 28 }, folk = () => G.units.filter(u => u.k === 'insan'), hearth = { x: HX + .5, y: HY + .5, h: 40 };
+const btn = id => { const i = acts.findIndex(a => a.id === id); return i < 0 ? null : { el: $('acts').children[i] }; };
+const send = r => { const f = folk(), idle = f.filter(u => u.st === 'idle'), s = selU().filter(u => u.k === 'insan'); return idle.length && !s.some(u => u.st === 'idle') ? man(idle[0]) : s.length ? nodeAt(r) : man(f[0]); };
+const how = (a, b) => coarse ? a : b, sent = (r, w) => () => { const p = send(r); return p && p.cmd ? how(`Şimdi ${w} dokun.`, `Şimdi ${w} sağ tıkla.`) : how('Okun gösterdiği kişiye dokun.', 'Okun gösterdiği kişiye sol tıkla.'); };
+let spot = null;
+const hut = () => { if (spot && canPlace('kulube', ...spot)) return spot; spot = null; for (let r = 3; r < 9; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.max(Math.abs(i), Math.abs(j)) === r && canPlace('kulube', HX + i, HY + j)) return spot = [HX + i, HY + j]; return null; };
+const GUIDE = [
+  { n: 'Bir insan seç', d: () => how('Okun gösterdiği kişiye dokun.', 'Okun gösterdiği kişiye sol tıkla.'), ok: () => selU().length, at: () => man(folk()[0]) },
+  { n: 'Çakmaktaşına gönder', d: sent('flint', 'çakmaktaşına'), ok: () => jobs('flint'), at: () => send('flint') },
+  { n: 'Birini de oduna gönder', d: sent('wood', 'ağaca'), ok: () => jobs('wood'), at: () => send('wood') },
+  { n: 'Birini yemişe gönder', d: sent('food', 'yemiş çalısına'), ok: () => jobs('food'), at: () => send('food') },
+  { n: 'Ateş için biriktir', d: () => `Odun ${Math.min(20, G.res.wood | 0)}/20, çakmaktaşı ${Math.min(10, G.res.flint | 0)}/10. Beklerken oyunu hızlandırabilirsin.`, ok: () => G.lit || can(AGES[1].c), at: () => speed === 1 ? { el: $('bSpeed'), up: 1 } : null },
+  { n: 'Ateşi yak', d: () => btn('fire') ? '“Ateşi yak” düğmesine bas. Hava karardığında ışık sizi korur.' : how('Önce ocağa dokun.', 'Önce ocağa sol tıkla.'), ok: () => G.lit, at: () => btn('fire') || hearth },
+  { n: 'Kulübe kur', d: () => placing ? how('Okun yerine dokun, kurmak için aynı yere bir daha dokun.', 'Okun gösterdiği yere sol tıkla.') : !can(B.kulube.c) ? 'Kulübe için malzeme birikmesini bekle.' : btn('bkulube') ? 'Alttaki listeden kulübeyi seç. Kulübe nüfus sınırını artırır.' : 'Kurmak için önce bir insan seç.', ok: () => G.blds.some(b => b.team === 0 && b.k === 'kulube'), at: () => { if (placing === 'kulube') { const h = hut(); return h && { x: h[0] + B.kulube.s / 2, y: h[1] + B.kulube.s / 2, h: 6 }; } return can(B.kulube.c) ? btn('bkulube') || man(folk()[0]) : null; } },
+  { n: 'Klanı büyüt', d: () => !can(U.insan.c) ? 'Yeni toplayıcı için yiyecek birikmesini bekle.' : btn('uinsan') ? 'Toplayıcı düğmesine bas. Yeni kişi ocağın yanında belirir.' : how('Ocağa dokun.', 'Ocağa sol tıkla.'), ok: () => pop() > 4 + (G.perks.soy || 0), at: () => can(U.insan.c) ? btn('uinsan') || hearth : null },
+  { n: 'Artık ocak senin', d: () => 'Akınlar yaklaşık yedi dakika sonra başlar, av kampını geciktirme. Sıradaki işi bu köşedeki görevler gösterir.', ok: () => false, at: () => null, end: 1 },
+];
+function guide() { if (!(G.tut >= 0)) return null; while (GUIDE[G.tut] && GUIDE[G.tut].ok()) { G.tut++; sfx('good'); } return GUIDE[G.tut] || (G.tut = -1, null); }
+$('quest').onclick = e => { if (e.target.closest('[data-g]')) { G.tut = -1; hud(); sfx('click'); } };
+let seen = null, off = false;
+function arrow() {
+  const e = $('arrow'), g = started && !modalOpen && G.tut >= 0 ? GUIDE[G.tut] : null, p = g && g.at(); e.hidden = !p; off = false; if (!p) { seen = null; return; }
+  let x, y, r = 0;
+  if (p.el) { if (seen !== p.el) { seen = p.el; p.el.scrollIntoView({ block: 'nearest', inline: 'center' }); } const q = p.el.getBoundingClientRect(); x = q.left + q.width / 2; y = p.up ? q.bottom + 2 : q.top + 6; r = p.up ? 180 : 0; }
+  else { seen = null; [x, y] = toScr(p.x, p.y); y -= p.h * cam.z; const k = $('quest').getBoundingClientRect(), t = x < k.right + 24 ? k.bottom + 10 : $('top').offsetHeight + 50, b = Math.min(H, ...[$('panel'), $('mini'), $('tools')].map(e => e.getBoundingClientRect()).filter(q => q.width && x > q.left - 30 && x < q.right + 30).map(q => q.top)) - 34 * cam.z, cx = clamp(x, 50, W - 50), cy = clamp(y, t, Math.max(t, b)); off = Math.hypot(cx - x, cy - y) > 6; if (off) r = Math.atan2(y - cy, x - cx) * 57.3 - 90; x = cx; y = cy; }
+  e.style.transform = `translate(${x}px,${y}px) rotate(${r}deg)`;
+}
+
 let hudS = '';
 function hud() {
   const p = pop(), c = cap();
   const h = RES.map(k => `<div class="r" title="${RN[k]}">${svg(k)}<b>${Math.floor(G.res[k])}</b></div>`).join('') + `<div class="r ${p >= c ? 'full' : ''}" title="Nüfus">${svg('pop')}<b>${p}/${c}</b></div>`;
   if (h !== hudS) $('res').innerHTML = hudS = h;
   $('sky').firstElementChild.style.setProperty('--p', tod() * 100 + '%'); const st = `${dayN()}. gün, ${season().n} · ${AGES[G.age].n}`; if ($('sky').lastElementChild.textContent !== st) $('sky').lastElementChild.textContent = st;
-  const q = quest(), [a, b] = q.p(), qs = `<b>${q.n}</b><span>${q.d}${b > 1 ? ` ${Math.max(0, Math.min(a, b)) | 0}/${b}` : ''}</span><u><i style="width:${clamp(a / b, 0, 1) * 100}%"></i></u>`; if ($('quest').dataset.s !== qs) { $('quest').innerHTML = qs; $('quest').dataset.s = qs; }
+  const gd = guide(), q = quest(), [a, b] = q.p(), qs = gd ? `<div class="gd"><b>${gd.n}</b><span>${off ? how('Hedef ekranın dışında. Haritayı parmağınla sürükle, ok sana yönü gösterir.', 'Hedef ekranın dışında. Ok tuşlarıyla haritayı okun yönüne kaydır.') : gd.d()}</span><u><i style="width:${(G.tut + 1) / GUIDE.length * 100}%"></i></u><button data-g="1">${gd.end ? 'Tamam' : 'Rehberi kapat'}</button></div>` : `<b>${q.n}</b><span>${q.d}${b > 1 ? ` ${Math.max(0, Math.min(a, b)) | 0}/${b}` : ''}</span><u><i style="width:${clamp(a / b, 0, 1) * 100}%"></i></u>`; if ($('quest').dataset.s !== qs) { $('quest').innerHTML = qs; $('quest').dataset.s = qs; }
+  $('msgs').style.top = W <= 760 ? $('quest').getBoundingClientRect().bottom + 12 + 'px' : '';
   const n = G.units.filter(u => u.k === 'insan' && u.st === 'idle').length; $('bIdle').textContent = 'Boşta ' + n; $('bIdle').disabled = !n; $('bIdle').classList.toggle('on', n > 0); $('bAuto').classList.toggle('on', !!G.auto); $('bArmy').disabled = !G.units.some(u => u.team === 0 && U[u.k].mil);
   $('bPause').innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor">${paused ? '<path d="M6 4l14 8-14 8z"/>' : '<path d="M5 4h5v16H5zM14 4h5v16h-5z"/>'}</svg>`; $('bPause').classList.toggle('on', paused);
 }
@@ -291,21 +352,21 @@ function frame(n) {
   requestAnimationFrame(frame); if (!started) { last = n; return; } const dt = Math.min(.1, (n - last) / 1000); last = n;
   if (playing()) { acc += dt * speed; let i = 0; while (acc >= .05 && i++ < 8) { tick(.05); acc -= .05; if (modalOpen) { acc = 0; break; } } if (i >= 8) acc = 0; }
   if (keys.size) { const v = 900 * dt / cam.z; if (keys.has('arrowleft')) cam.x -= v; if (keys.has('arrowright')) cam.x += v; if (keys.has('arrowup')) cam.y -= v; if (keys.has('arrowdown')) cam.y += v; clampCam(); }
-  ui.al = clamp(acc / .05, 0, 1); draw(ui); if (n - hudT > 200) { hudT = n; hud(); panel(); drawMini($('mini')); }
+  ui.al = clamp(acc / .05, 0, 1); draw(ui); arrow(); if (n - hudT > 200) { hudT = n; hud(); panel(); drawMini($('mini')); }
 }
 function start(s) {
   if (known) cloudOk = true;
   $('title').hidden = true; ac(); let got = null, fresh = !s;
   if (s) try { got = load(s); } catch { fresh = true; }
-  if (fresh) newGame(0); begin();
-  if (fresh) modal('<h2>Göbeklitepe, ateşten önce</h2><p>Dört kişisiniz ve hava kararmadan ateş yakmanız gerek. Önce toplayıcılardan birkaçını seç: çakmaktaşı ve ağaç kampın hemen yanında.</p><p>' + (coarse ? 'Bir insana dokunup seç, sonra ağaca ya da çalıya dokun. Haritayı parmağınla kaydır.' : 'Sol tıkla ya da sürükleyerek seç, sağ tıkla gönder. Haritayı ok tuşlarıyla kaydır.') + `</p><div class="tabs" id="difs">${DIFS.map((d, i) => `<button data-a="d:${i}" class="${i === G.dif ? 'on' : ''}">${d.n}</button>`).join('')}</div><p id="difd">${DIFS[G.dif].d}. Menüden değiştirebilirsin.</p><button class="btn go" data-a="close">Başla</button>`, { d(i, b) { G.dif = +i; MB.querySelectorAll('#difs button').forEach(x => x.classList.toggle('on', x === b)); $('difd').textContent = DIFS[i].d + '. Menüden değiştirebilirsin.'; } });
+  if (fresh) { newGame(0); G.tut = 0; } begin();
+  if (fresh) modal('<h2>Göbeklitepe, ateşten önce</h2><p>Dört kişisiniz ve hava kararmadan ateş yakmanız gerek. Önce toplayıcılardan birkaçını seç: çakmaktaşı ve ağaç kampın hemen yanında.</p><p>' + (coarse ? 'Bir insana dokunup seç, sonra ağaca ya da çalıya dokun. Haritayı parmağınla kaydır.' : 'Sol tıkla ya da sürükleyerek seç, sağ tıkla gönder. Haritayı ok tuşlarıyla kaydır.') + `</p><div class="tabs" id="difs">${DIFS.map((d, i) => `<button data-a="d:${i}" class="${i === G.dif ? 'on' : ''}">${d.n}</button>`).join('')}</div><p id="difd">${DIFS[G.dif].d}. Menüden değiştirebilirsin.</p><button class="btn go" data-a="close">Rehberle başla</button><button class="btn mid" data-a="nog">Rehbersiz başla</button>`, { nog() { G.tut = -1; close(); hud(); }, d(i, b) { G.dif = +i; MB.querySelectorAll('#difs button').forEach(x => x.classList.toggle('on', x === b)); $('difd').textContent = DIFS[i].d + '. Menüden değiştirebilirsin.'; } });
   else if (got && Object.keys(got).length) modal(`<h2>Tekrar hoş geldin</h2><p>Sen yokken klan çalıştı:</p><p><b>${Object.entries(got).map(([k, v]) => `+${v} ${RN[k].toLocaleLowerCase('tr')}`).join(', ')}</b></p><button class="btn go" data-a="close">Devam</button>`);
   else if (G.pend) totems();
 }
 initRender(C); const paint = () => { if (!started) drawTitle($('title').firstElementChild); }; paint(); addEventListener('resize', paint); requestAnimationFrame(frame);
 function nav(s) {
   let info = ''; try { if (s) { const o = JSON.parse(s); info = `${SITES[o.site].n}, ${1 + Math.floor(o.t / DAY)}. gün`; } } catch { s = null; }
-  $('nav').innerHTML = s ? `<button class="btn go" id="cont">Devam et: ${esc(info)}</button><button class="btn" id="fresh">Baştan yeni oyun</button>` : '<button class="btn go" id="fresh">Oyuna başla</button>';
+  $('nav').innerHTML = s ? `<button class="btn go" id="cont">Devam et: ${esc(info)}</button><button class="btn" id="fresh">Baştan yeni oyun</button>` : '<button class="btn go" id="fresh">Oyuna başla</button>'; $('nav').insertAdjacentHTML('beforeend', '<button class="btn" id="bCode">Kayıt koduyla devam et</button>'); $('bCode').onclick = codeIn;
   if (s) $('cont').onclick = () => start(s); let sure = !s; $('fresh').onclick = e => { if (!sure) { sure = true; e.target.textContent = 'Kayıt silinir, emin misin?'; return; } start(null); };
 }
 function boot(d) {
@@ -317,5 +378,6 @@ function boot(d) {
   initCloud().then(r => { known = cloudRead; f(r); }); setTimeout(() => { if (!done) f(null); }, l ? 1500 : 4000);
 }
 if (hot?.ready) hot.ready(boot); else boot(hot?.data);
-window.__tt = { ui, select, start, toScr, tap, go, get G() { return G; } };
+$('ver').textContent = 'Beta ' + VER.replace('-beta', '');
+window.__tt = { encode, decode, info, ui, select, start, toScr, tap, go, get G() { return G; } };
 }

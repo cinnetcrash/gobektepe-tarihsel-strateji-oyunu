@@ -172,3 +172,7 @@ const ACH = {
   goc: { n: 'Göç yolu', d: 'Tapınağı göm ve göç et', p: 2, t: () => G.run >= 1 },
   yedi: { n: 'Yedi tepe', d: 'Yedi kez göç et', p: 10, t: () => G.run >= 7 },
 };
+
+// Sürüm: index.html içindeki ?v= değerleriyle aynı olmalı
+const VER = '0.9.0-beta';
+const REPO = 'https://github.com/cinnetcrash/gobektepe-tarihsel-strateji-oyunu';

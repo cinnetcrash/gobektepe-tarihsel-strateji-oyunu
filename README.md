@@ -6,6 +6,10 @@ Göbeklitepe'de geçen, tarayıcıda oynanan izometrik bir gerçek zamanlı stra
 
 Oyun Türkçe ve tek kişilik. Bilgisayarda ve telefonda çalışır.
 
+## Beta
+
+Oyun beta aşamasında. Takıldığın yeri ya da hatayı oyun içinden bildirebilirsin: Menü → Geri bildirim. Form GitHub hesabı ister ve herkese açıktır; sürüm, gün ve zorluk bilgisi kendiliğinden eklenir.
+
 ## Çalıştırma
 
 Kurulum ya da derleme gerekmez. Depoyu indirip `index.html` dosyasını tarayıcıda aç. Yerel bir sunucuyla çalıştırmak istersen:
@@ -17,6 +21,8 @@ python3 -m http.server 8000
 Ardından tarayıcıda `http://localhost:8000` adresine git.
 
 ## Nasıl oynanır
+
+Yeni oyunda rehber açılır ve ilk beş dakikada her adımı bir okla gösterir. İstersen kapatabilirsin.
 
 1. **Topla.** Bir toplayıcı seç, ağaca, yemiş çalısına ya da çakmaktaşına gönder.
 2. **Ateşi yak.** 20 odun ve 10 çakmaktaşı birikince ocağı seçip "Ateşi yak" düğmesine bas. İşaret turuncu bölgedeyken üç kez vur.
@@ -76,7 +82,9 @@ Göbeklitepe, Karahantepe, Sayburç, Nevali Çori, Çayönü, Aşıklı Höyük 
 
 ## Kayıt
 
-Oyun 15 saniyede bir tarayıcıya otomatik kaydedilir. Tarayıcı verilerini silersen ya da başka bir cihaza geçersen ilerleme taşınmaz.
+Oyun 15 saniyede bir tarayıcıya otomatik kaydedilir. Tarayıcı verilerini silersen ilerleme kaybolur.
+
+Başka cihaza geçmek için Menü → Oyun → Kayıt kodu ile kodu kopyala, öbür cihazda açılış ekranındaki "Kayıt koduyla devam et" düğmesine yapıştır.
 
 ## Tarih ve kurgu
 
@@ -91,5 +99,7 @@ Oyun gerçek yerlerden ve buluntulardan esinleniyor, ama bir belgesel değil. İ
 | `sim.js` | Oyun kuralları, harita üretimi, yol bulma, kayıt |
 | `render.js` | Bütün çizimler |
 | `ui.js` | Kontroller, paneller, ses |
+
+Sürüm numarası `data.js` içindeki `VER` değeridir. Değiştirince `index.html` içindeki `?v=` değerlerini de aynı yap; tarayıcılar böylece yeni dosyaları alır.
 
 Oyun saf JavaScript ve Canvas ile yazıldı; görseller ve sesler kodla üretilir. Dışarıdan yalnızca Google Fonts yazı tipleri yüklenir.

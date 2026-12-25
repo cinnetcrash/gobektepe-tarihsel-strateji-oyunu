@@ -634,3 +634,30 @@ function load(str) {
   if (s > 120) for (const r of RES) { const v = Math.min(1500, Math.floor(s * G.inc[r] * .1)); if (v > 4) { G.res[r] += v; got[r] = v; } }
   return got;
 }
+
+// Dışarıdan gelen kayıt: yabancı metin ya da bozuk değer oyuna giremez
+function checkSave(str) {
+  const o = JSON.parse(str), has = (t, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(t, k), bad = () => { throw new Error('kayıt bozuk'); };
+  const num = (v, a, b) => typeof v === 'number' && v >= a && v <= b, int = (v, a, b) => Number.isInteger(v) && num(v, a, b), list = (a, n) => Array.isArray(a) && a.length <= n;
+  const walk = (v, d) => {
+    if (d > 8) bad();
+    if (typeof v === 'string') { if (!/^\w{0,24}$/.test(v)) bad(); } else if (typeof v === 'number') { if (!num(v, -1e13, 1e13)) bad(); }
+    else if (v && typeof v === 'object') for (const k in v) { if (!/^\w{1,24}$/.test(k) || k === '__proto__') bad(); if (d || k !== 'exp') walk(v[k], d + 1); }
+  };
+  if (!o || typeof o !== 'object') bad(); walk(o, 0);
+  if (o.v !== 1 || o.over || !int(o.site, 0, SITES.length - 1) || !int(o.seed, 0, 1e9) || !int(o.age, 0, AGES.length - 1) || !num(o.t, 0, 1e9) || !int(o.id, 1, 1e9) || !int(o.run, 0, 1e5) || !num(o.her, 0, 1e7) || !num(o.at, 0, 1e13)) bad();
+  if (typeof o.exp !== 'string' || o.exp.length !== Math.ceil(N * N / 6)) bad();
+  for (const r of RES) if (!num(o.res[r], 0, 1e9) || !num(o.inc[r], -1e6, 1e6) || !num(o.got[r], 0, 1e12)) bad();
+  if (!list(o.units, 1500) || !list(o.blds, 1500) || !list(o.nodes, N * N) || !list(o.fords, N * N) || !list(o.tot, 12) || !list(o.camp, 2)) bad();
+  for (const u of o.units) if (!has(U, u.k) || !num(u.x, 0, N - .001) || !num(u.y, 0, N - .001) || !num(u.hp, 0, 1e6) || !int(u.team, 0, 2) || !int(u.id, 1, o.id)) bad();
+  for (const b of o.blds) { if (!has(B, b.k) || b.s !== B[b.k].s || !int(b.x, 0, N - b.s) || !int(b.y, 0, N - b.s) || !num(b.prog, 0, 1) || !num(b.hp, 0, 1e6) || !int(b.team, 0, 1) || !int(b.id, 1, o.id) || !list(b.q, 50)) bad(); for (const q of b.q) if (!['u', 't', 'a', 'p'].includes(q.t) || (q.t === 'u' && !has(U, q.k)) || (q.t === 't' && !has(T, q.k)) || !num(q.l, -1e4, 1e5) || !num(q.s, .01, 1e5)) bad(); }
+  if (!o.blds.some(b => b.k === 'ocak' && b.team === 0)) bad();
+  for (const n of o.nodes) if (!list(n, 5) || !int(n[0], 0, N * N - 1) || !has(NODE, n[1]) || !num(n[2], 0, 1e6) || !num(n[3], 0, 1e6)) bad();
+  for (const k of o.fords) if (!int(k, 0, N * N - 1)) bad();
+  for (const k of [...o.tot, ...(o.pend || [])]) if (!has(TOT, k)) bad();
+  for (const [t, m] of [[o.tech, T], [o.perks, PERKS], [o.ach || {}, ACH]]) for (const k in t) if (!has(m, k) || !num(t[k], 0, 1e5)) bad();
+  for (const f of o.finds || []) if (!has(FINDS, f.k) || !int(f.x, 0, N - 1) || !int(f.y, 0, N - 1)) bad();
+  if (o.dif !== undefined && !int(o.dif, 0, DIFS.length - 1)) bad();
+  if (o.gq && (!['got', 'day', 'kill', 'pil', 'pop'].includes(o.gq.t) || !num(o.gq.n, 0, 1e9) || (o.gq.t === 'got' && (!RES.includes(o.gq.r) || !num(o.gq.s, 0, 1e12))))) bad();
+  return o;
+}
