@@ -349,7 +349,7 @@ const hot = window.claude?.hot; try { hot?.snapshot?.(() => started ? { s: save(
 let last = 0, acc = 0, hudT = 0, known = false;
 function begin() { started = true; ui.sel.clear(); paused = false; buildGround(); fogUpdate(); go(HX + .5, HY + .5); cam.z = W < 600 ? .95 : 1.25; rev++; hud(); panel(); drawMini($('mini')); persist(true); }
 function frame(n) {
-  requestAnimationFrame(frame); if (!started) { last = n; return; } const dt = Math.min(.1, (n - last) / 1000); last = n;
+  requestAnimationFrame(frame); if (!started) { last = n; return; } quality(n - last); const dt = Math.min(.1, (n - last) / 1000); last = n;
   if (playing()) { acc += dt * speed; let i = 0; while (acc >= .05 && i++ < 8) { tick(.05); acc -= .05; if (modalOpen) { acc = 0; break; } } if (i >= 8) acc = 0; }
   if (keys.size) { const v = 900 * dt / cam.z; if (keys.has('arrowleft')) cam.x -= v; if (keys.has('arrowright')) cam.x += v; if (keys.has('arrowup')) cam.y -= v; if (keys.has('arrowdown')) cam.y += v; clampCam(); }
   ui.al = clamp(acc / .05, 0, 1); draw(ui); arrow(); if (n - hudT > 200) { hudT = n; hud(); panel(); drawMini($('mini')); }
@@ -363,7 +363,7 @@ function start(s) {
   else if (got && Object.keys(got).length) modal(`<h2>Tekrar hoş geldin</h2><p>Sen yokken klan çalıştı:</p><p><b>${Object.entries(got).map(([k, v]) => `+${v} ${RN[k].toLocaleLowerCase('tr')}`).join(', ')}</b></p><button class="btn go" data-a="close">Devam</button>`);
   else if (G.pend) totems();
 }
-initRender(C); const paint = () => { if (!started) drawTitle($('title').firstElementChild); }; paint(); addEventListener('resize', paint); requestAnimationFrame(frame);
+initRender(C); const paint = () => { if (started) return; drawTitle($('title').firstElementChild, performance.now() / 1000); if (!calm) requestAnimationFrame(paint); }; paint(); if (calm) addEventListener('resize', paint); requestAnimationFrame(frame);
 function nav(s) {
   let info = ''; try { if (s) { const o = JSON.parse(s); info = `${SITES[o.site].n}, ${1 + Math.floor(o.t / DAY)}. gün`; } } catch { s = null; }
   $('nav').innerHTML = s ? `<button class="btn go" id="cont">Devam et: ${esc(info)}</button><button class="btn" id="fresh">Baştan yeni oyun</button>` : '<button class="btn go" id="fresh">Oyuna başla</button>'; $('nav').insertAdjacentHTML('beforeend', '<button class="btn" id="bCode">Kayıt koduyla devam et</button>'); $('bCode').onclick = codeIn;
