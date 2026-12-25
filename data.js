@@ -1,0 +1,131 @@
+'use strict';
+// Oyunun bütün tanımları: kaynaklar, çağlar, birimler, yapılar, bilgiler, totemler, yerleşimler.
+const N = 64;                       // harita kenarı (kare)
+const RES = ['food', 'wood', 'stone', 'flint', 'faith'];
+const RN = { food: 'Yiyecek', wood: 'Odun', stone: 'Taş', flint: 'Çakmaktaşı', faith: 'İnanç' };
+
+const AGES = [
+  { n: 'Ateşten önce', d: 'Gece karanlık, kurtlar yakın.' },
+  { n: 'Ateş çağı', d: 'Ocak yandı. Kulübe, ambar ve av kampı kurabilirsin.', c: { wood: 20, flint: 10 }, s: 0 },
+  { n: 'Dikilitaş çağı', d: 'Tapınak çemberi, okçu, şaman ve yontma atölyesi.', c: { food: 220, wood: 160, flint: 40 }, s: 30, pop: 8 },
+  { n: 'Tarım çağı', d: 'Siyez tarlaları ve ağıllar. Yiyecek artık tükenmez.', c: { food: 400, wood: 250, stone: 200 }, s: 40, pil: 3 },
+  { n: 'Çömlek çağı', d: 'Kerpiç, sur, kapı ve gözcü kulesi.', c: { food: 700, wood: 500, stone: 400, faith: 80 }, s: 50, pil: 5 },
+  { n: 'Bakır çağı', d: 'Bakır silahlar ve sınırsız ustalık.', c: { food: 1200, wood: 900, stone: 800, flint: 200, faith: 160 }, s: 60, pil: 7 },
+];
+
+// hp, atk, r(menzil), cd, sp(hız), t(üretim süresi), age, pop
+const U = {
+  insan: { n: 'Toplayıcı', d: 'Toplar, kurar, avlanır.', hp: 40, atk: 3, r: .9, cd: 1.2, sp: 1.75, c: { food: 50 }, t: 11, age: 0, pop: 1 },
+  mizrak: { n: 'Mızraklı', d: 'Yakın dövüş. Kampın kalkanı.', hp: 75, atk: 7, r: 1, cd: 1.1, sp: 1.8, c: { food: 60, wood: 25, flint: 5 }, t: 14, age: 1, pop: 1, mil: 1 },
+  okcu: { n: 'Okçu', d: 'Uzaktan vurur, yakında kırılgan.', hp: 45, atk: 6, r: 5.2, cd: 1.4, sp: 1.8, c: { food: 50, wood: 40, flint: 12 }, t: 16, age: 2, pop: 1, mil: 1 },
+  kopek: { n: 'Köpek', d: 'Çok hızlı. Kurt evcilleştirme gerekir.', hp: 48, atk: 5, r: .9, cd: .75, sp: 2.9, c: { food: 70 }, t: 10, age: 2, pop: 1, mil: 1, tech: 'kurt' },
+  saman: { n: 'Şaman', d: 'Yakınındakileri iyileştirir, inanç üretir.', hp: 45, atk: 2, r: 3, cd: 1.6, sp: 1.6, c: { food: 100, flint: 20 }, t: 20, age: 2, pop: 1 },
+  savasci: { n: 'Bakır savaşçı', d: 'Ağır ve güçlü.', hp: 140, atk: 14, r: 1, cd: 1.1, sp: 1.65, c: { food: 110, flint: 30, stone: 30 }, t: 20, age: 5, pop: 1, mil: 1 },
+  rmizrak: { n: 'Rakip mızraklı', hp: 55, atk: 6, r: 1, cd: 1.2, sp: 1.6, mil: 1 },
+  rokcu: { n: 'Rakip okçu', hp: 38, atk: 5, r: 4.8, cd: 1.6, sp: 1.6, mil: 1 },
+  reis: { n: 'Rakip reis', hp: 260, atk: 16, r: 1.1, cd: 1.3, sp: 1.45, mil: 1 },
+  kurt: { n: 'Kurt', hp: 32, atk: 5, r: .9, cd: 1.1, sp: 2.2 },
+  ceylan: { n: 'Ceylan', hp: 18, atk: 0, r: 1, cd: 1, sp: 2.5, meat: 130 },
+  okuz: { n: 'Yaban öküzü', hp: 110, atk: 8, r: 1, cd: 1.5, sp: 1.5, meat: 380 },
+};
+
+const B = {
+  ocak: { n: 'Ocak', d: 'Klanın kalbi. İnsan yetiştirir, kaynak kabul eder, geceyi aydınlatır.', s: 3, hp: 900, t: 1, vis: 9, drop: 1 },
+  kulube: { n: 'Kulübe', d: '+5 nüfus', s: 2, hp: 220, t: 16, c: { wood: 40 }, age: 1, pop: 5, vis: 5 },
+  ambar: { n: 'Ambar', d: 'Kaynakların bırakıldığı yer. Toplama alanına yakın kur.', s: 2, hp: 260, t: 16, c: { wood: 60 }, age: 1, vis: 6, drop: 1 },
+  avkampi: { n: 'Av kampı', d: 'Savaşçı ve köpek yetiştirir.', s: 2, hp: 320, t: 22, c: { wood: 100, flint: 10 }, age: 1, vis: 6 },
+  atolye: { n: 'Yontma atölyesi', d: 'Yeni bilgiler araştırır.', s: 2, hp: 280, t: 24, c: { wood: 120, stone: 40 }, age: 2, vis: 5 },
+  tapinak: { n: 'Tapınak çemberi', d: 'On iki dikilitaş. Her biri klana bir hayvanın gücünü verir.', s: 5, hp: 1600, t: 40, c: { wood: 100, stone: 120 }, age: 2, vis: 9, one: 1 },
+  tarla: { n: 'Siyez tarlası', d: 'En çok 3 kişi çalışır, hiç tükenmez.', s: 2, hp: 100, t: 14, c: { wood: 60 }, age: 3, vis: 3, walk: 1 },
+  agil: { n: 'Ağıl', d: 'Koyun ve keçi. İşçisiz yiyecek verir.', s: 3, hp: 240, t: 24, c: { food: 150, wood: 120 }, age: 3, vis: 4 },
+  duvar: { n: 'Taş sur', d: 'Akıncıları durdurur. Art arda dizilir.', s: 1, hp: 420, t: 5, c: { stone: 12 }, age: 4, vis: 2, multi: 1 },
+  kapi: { n: 'Kapı', d: 'Yalnız senin klanın geçer.', s: 1, hp: 420, t: 8, c: { wood: 20, stone: 15 }, age: 4, vis: 2, gate: 1 },
+  kule: { n: 'Gözcü kulesi', d: 'Menziline gireni oklar.', s: 1, hp: 480, t: 24, c: { wood: 60, stone: 110 }, age: 4, vis: 10, atk: 9, r: 6.5, cd: 1.3 },
+  rcadir: { n: 'Rakip çadırı', d: 'Hepsini yıkarsan akınlar bir süre durur.', s: 2, hp: 380, t: 1, vis: 0 },
+};
+const BUILD = ['kulube', 'ambar', 'avkampi', 'atolye', 'tapinak', 'tarla', 'agil', 'duvar', 'kapi', 'kule'];
+
+// at: araştırıldığı yapı. inf: sınırsız tekrar.
+const T = {
+  pisirme: { n: 'Pişirme', d: 'Yiyecek toplama +%20', at: 'ocak', age: 1, c: { food: 80, wood: 60 }, t: 20 },
+  deri: { n: 'Dikili deri', d: 'Bütün birimlerin canı +%15', at: 'ocak', age: 1, c: { food: 120, flint: 20 }, t: 24 },
+  balta: { n: 'Taş balta', d: 'Odun toplama +%25', at: 'atolye', age: 2, c: { wood: 100, flint: 30 }, t: 22 },
+  kizak: { n: 'Halat ve kızak', d: 'Taş toplama +%30', at: 'atolye', age: 2, c: { wood: 150, food: 100 }, t: 26 },
+  uc: { n: 'Çakmaktaşı uç', d: 'Saldırı +%20', at: 'atolye', age: 2, c: { flint: 80, wood: 80 }, t: 28 },
+  kurt: { n: 'Kurt evcilleştirme', d: 'Av kampında köpek yetişir', at: 'avkampi', age: 2, c: { food: 180 }, t: 26 },
+  orak: { n: 'Orak', d: 'Tarla verimi +%30', at: 'atolye', age: 3, c: { flint: 80, wood: 120 }, t: 28 },
+  maya: { n: 'Mayalanma', d: 'Dikilitaş şölenleri %20 ucuz, inanç +%25', at: 'atolye', age: 3, c: { food: 300, stone: 60 }, t: 32 },
+  suru: { n: 'Sürü bakımı', d: 'Ağıl verimi +%40, sürü salgınları hafif geçer', at: 'atolye', age: 3, c: { food: 250, faith: 40 }, t: 32 },
+  comlek: { n: 'Çömlek', d: 'Taşıma kapasitesi +8', at: 'atolye', age: 4, c: { stone: 150, wood: 200 }, t: 34 },
+  kerpic: { n: 'Kerpiç', d: 'Yapıların canı +%50', at: 'atolye', age: 4, c: { food: 200, stone: 250 }, t: 34 },
+  bakir: { n: 'Bakır alet', d: 'Bütün toplama +%20', at: 'atolye', age: 5, c: { wood: 400, stone: 400, flint: 100 }, t: 45 },
+  silah: { n: 'Bakır silah', d: 'Saldırı +%30', at: 'atolye', age: 5, c: { food: 500, stone: 400, flint: 150 }, t: 45 },
+  usta: { n: 'Usta eller', d: 'Toplama +%5, sınırsız', at: 'atolye', age: 5, c: { food: 400, wood: 400, faith: 60 }, t: 40, inf: 1 },
+  dans: { n: 'Savaş dansı', d: 'Saldırı ve can +%5, sınırsız', at: 'avkampi', age: 5, c: { food: 500, flint: 80, faith: 60 }, t: 40, inf: 1 },
+};
+
+// Dikilitaşlara kazınan hayvanlar
+const TOT = {
+  tilki: { n: 'Tilki', d: 'Çakmaktaşı toplama +%30' },
+  domuz: { n: 'Yaban domuzu', d: 'Birim canı +%10' },
+  turna: { n: 'Turna', d: 'Yürüme hızı +%7' },
+  akbaba: { n: 'Akbaba', d: 'Ölen her birim 15 inanç bırakır' },
+  yilan: { n: 'Yılan', d: 'Ocak ve kule atışı +%35' },
+  akrep: { n: 'Akrep', d: 'Saldırı +%10' },
+  boga: { n: 'Yaban öküzü', d: 'Yiyecek toplama +%14' },
+  leopar: { n: 'Leopar', d: 'Vuruş hızı +%9' },
+  ceylan: { n: 'Ceylan', d: 'Yetiştirme hızı +%14' },
+  orumcek: { n: 'Örümcek', d: 'Odun toplama +%14' },
+  ordek: { n: 'Ördek', d: 'İnanç üretimi +%25' },
+  koyun: { n: 'Yaban koyunu', d: 'Taş toplama +%14' },
+};
+
+const RITES = {
+  bereket: { n: 'Bereket ayini', d: '60 sn boyunca toplama iki kat', c: { faith: 60 } },
+  yagmur: { n: 'Yağmur duası', d: 'Yemişler, buğday ve ağaçlar tazelenir', c: { faith: 70 } },
+  ofke: { n: 'Ataların öfkesi', d: 'Görünen bütün düşmanlara 45 hasar', c: { faith: 90 } },
+};
+
+// Kalıcı ata mirası
+const PERKS = {
+  kor: { n: 'Kor taşıyanlar', d: 'Yeni tepeye ateşle varırsın', c: 10, max: 1 },
+  soy: { n: 'Kalabalık soy', d: '+1 başlangıç insanı', c: 6, max: 6 },
+  el: { n: 'Usta el', d: 'Toplama +%8', c: 8, max: 99 },
+  azik: { n: 'Yol azığı', d: 'Başlangıçta +100 yiyecek, odun ve +40 taş', c: 5, max: 20 },
+  uc: { n: 'Keskin uç', d: 'Saldırı ve can +%8', c: 8, max: 99 },
+  tas: { n: 'Taşın dili', d: 'Dikilitaş maliyeti −%6', c: 9, max: 8 },
+  kusak: { n: 'Hızlı kuşak', d: 'Yetiştirme ve araştırma +%8', c: 7, max: 12 },
+  yer: { n: 'Ocak başı', d: '+4 nüfus yeri', c: 6, max: 15 },
+};
+
+const SITES = [
+  { n: 'Göbeklitepe', p: 'Şanlıurfa', d: 'Germuş dağlarının sırtı. Kireçtaşı bol, su uzak.', wet: 0, tree: .9, rock: 1.2, herd: 1.2, g: [[190, 158, 88], [160, 148, 76]] },
+  { n: 'Karahantepe', p: 'Şanlıurfa', d: 'Tek Tek dağları. Kayalık ve kurak, ama taş ustaları için cennet.', wet: 0, tree: .7, rock: 1.6, herd: 1, g: [[196, 150, 92], [170, 140, 80]] },
+  { n: 'Sayburç', p: 'Şanlıurfa', d: 'Leoparlı kabartmanın köyü. Sürüler kalabalık.', wet: .2, tree: .9, rock: 1, herd: 1.8, g: [[186, 160, 90], [150, 150, 78]] },
+  { n: 'Nevali Çori', p: 'Hilvan', d: 'Fırat kıyısında verimli bir vadi.', wet: 1, tree: 1.2, rock: .9, herd: 1, g: [[160, 158, 84], [122, 142, 74]] },
+  { n: 'Çayönü', p: 'Ergani', d: 'Dicle havzası. Orman sık, av bol.', wet: .8, tree: 1.5, rock: .8, herd: 1.3, g: [[148, 152, 80], [108, 134, 70]] },
+  { n: 'Aşıklı Höyük', p: 'Aksaray', d: 'Melendiz kıyısı. Obsidyen yakın.', wet: 1, tree: .9, rock: 1, herd: 1.2, fl: 2, g: [[178, 160, 104], [140, 146, 88]] },
+  { n: 'Çatalhöyük', p: 'Konya ovası', d: 'Geniş ova, sulak toprak. Taş az, yiyecek çok.', wet: 1.3, tree: 1, rock: .6, herd: 1.5, g: [[170, 164, 92], [126, 148, 80]] },
+];
+
+const NODE = {
+  tree: { n: 'Yabani fıstık ağacı', r: 'wood', a: 110, blk: 1 },
+  bush: { n: 'Yemiş çalısı', r: 'food', a: 160, blk: 1 },
+  wheat: { n: 'Yabani buğday', r: 'food', a: 90, blk: 0 },
+  stone: { n: 'Kireçtaşı', r: 'stone', a: 450, blk: 1 },
+  flint: { n: 'Çakmaktaşı yatağı', r: 'flint', a: 220, blk: 1 },
+  meat: { n: 'Av eti', r: 'food', a: 130, blk: 0 },
+};
+
+const LORE = [
+  ['Ateş', 'İnsanlar ateşi Göbeklitepe’den yüz binlerce yıl önce denetim altına almıştı. Oyun bu uzun yolu bir geceye sığdırıyor.'],
+  ['Göbeklitepe', 'Yaklaşık MÖ 9600–8200 arasında kullanıldı. Kazıları 1995’te Klaus Schmidt başlattı, 2018’de UNESCO Dünya Mirası listesine girdi. Yapıldığı sırada yerleşik tarım henüz yoktu.'],
+  ['T biçimli dikilitaşlar', 'Çoğu araştırmacı bunları soyutlanmış insan figürleri sayar: bazılarında kol, el ve kemer kabartması var. D yapısının ortasındaki iki taş yaklaşık 5,5 metre boyunda.'],
+  ['Kazınmış hayvanlar', 'Tilki, yılan, yaban domuzu, turna, akbaba, akrep, yaban öküzü, örümcek ve ördek kabartmaları gerçekten bulundu. Akbaba ve akrep 43 numaralı dikilitaşta yan yana durur.'],
+  ['Tapınağı gömmek', 'Schmidt yapıların bilerek doldurulduğunu düşünüyordu. Yeni çalışmalar yamaçtan kayan toprağın da payı olduğunu öne sürüyor; tartışma sürüyor. Oyundaki göç mekaniği ilk görüşten esinlendi.'],
+  ['Siyez', 'Evcil siyez buğdayının genetik olarak en yakın yabani akrabaları, Göbeklitepe’ye yakın Karacadağ çevresinde bulundu.'],
+  ['Mayalanma', 'Göbeklitepe’deki büyük taş teknelerin bira benzeri bir içecek için kullanılmış olabileceği öne sürüldü. Kanıt kesin değil.'],
+  ['Sürüler ve hastalık', 'Hayvanlarla iç içe yaşam bruselloz gibi zoonozların insana geçişini kolaylaştırdı. Oyundaki sürü salgınları buna gönderme.'],
+  ['Nevali Çori', 'Atatürk Barajı’nın suları altında kaldı. Bazı buluntuları Şanlıurfa Müzesi’nde sergileniyor.'],
+  ['Çatalhöyük', 'Evler bitişikti, sokak yoktu; içeri damdaki açıklıktan merdivenle girilirdi.'],
+];
