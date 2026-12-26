@@ -26,8 +26,8 @@ Yeni oyunda rehber açılır ve ilk beş dakikada her adımı bir okla gösterir
 
 1. **Topla.** Bir toplayıcı seç, ağaca, yemiş çalısına ya da çakmaktaşına gönder.
 2. **Ateşi yak.** 20 odun ve 10 çakmaktaşı birikince ocağı seçip "Ateşi yak" düğmesine bas. İşaret turuncu bölgedeyken üç kez vur.
-3. **Kampı büyüt.** Ocaktan toplayıcı yetiştir. Kulübe nüfus sınırını artırır, ambar taşıma yolunu kısaltır.
-4. **Savun.** İlk akın ateşten yaklaşık yedi dakika sonra gelir. Av kampı kurup savaşçı yetiştir. Geceleri ışığın dışında kurtlar dolaşır.
+3. **Kampı büyüt.** Ocaktan toplayıcı yetiştir. Kulübe nüfus sınırını artırır, çevresini açar ve geceleri aydınlatır; ambar taşıma yolunu kısaltır.
+4. **Savun.** İlk akın ateşten yaklaşık yedi dakika sonra gelir. Av kampı kurup savaşçı yetiştir. Geceleri ışığın dışında kurtlar dolaşır. Ocak yanarken biten yapılar da çevresini aydınlatır, kurtlar ışıktakilere saldırmaz.
 5. **Dikilitaşları dik.** Dikilitaş çağında tapınak çemberini kur. Diktiğin her taş için üç hayvandan birini seçersin; hayvanın gücü o yerleşim boyunca sürer.
 6. **Göç et.** Tarım çağına ulaşıp 8 dikilitaş dikince tapınağı gömüp yeni bir tepeye geçebilirsin. Kazandığın miras puanlarıyla kalıcı güçler alırsın, ama rakipler de güçlenir.
 

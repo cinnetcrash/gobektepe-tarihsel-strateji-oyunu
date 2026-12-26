@@ -31,16 +31,16 @@ const U = {
 
 const B = {
   ocak: { n: 'Ocak', d: 'Klanın kalbi. İnsan yetiştirir, kaynak kabul eder, geceyi aydınlatır.', s: 3, hp: 900, t: 1, vis: 9, drop: 1 },
-  kulube: { n: 'Kulübe', d: '+5 nüfus', s: 2, hp: 220, t: 16, c: { wood: 40 }, age: 1, pop: 5, vis: 5 },
-  ambar: { n: 'Ambar', d: 'Kaynakların bırakıldığı yer. Toplama alanına yakın kur.', s: 2, hp: 260, t: 16, c: { wood: 60 }, age: 1, vis: 6, drop: 1 },
-  avkampi: { n: 'Av kampı', d: 'Savaşçı ve köpek yetiştirir.', s: 2, hp: 320, t: 22, c: { wood: 100, flint: 10 }, age: 1, vis: 6 },
-  atolye: { n: 'Yontma atölyesi', d: 'Yeni bilgiler araştırır.', s: 2, hp: 280, t: 24, c: { wood: 120, stone: 40 }, age: 2, vis: 5 },
-  tapinak: { n: 'Tapınak çemberi', d: 'On iki dikilitaş. Her biri klana bir hayvanın gücünü verir.', s: 5, hp: 1600, t: 40, c: { wood: 100, stone: 120 }, age: 2, vis: 9, one: 1 },
+  kulube: { n: 'Kulübe', d: '+5 nüfus. Çevresini açar, geceleri aydınlatır.', s: 2, hp: 220, t: 16, c: { wood: 40 }, age: 1, pop: 5, vis: 8.5, lt: 6 },
+  ambar: { n: 'Ambar', d: 'Kaynakların bırakıldığı yer. Toplama alanına yakın kur.', s: 2, hp: 260, t: 16, c: { wood: 60 }, age: 1, vis: 6, lt: 4, drop: 1 },
+  avkampi: { n: 'Av kampı', d: 'Savaşçı ve köpek yetiştirir.', s: 2, hp: 320, t: 22, c: { wood: 100, flint: 10 }, age: 1, vis: 6, lt: 4 },
+  atolye: { n: 'Yontma atölyesi', d: 'Yeni bilgiler araştırır.', s: 2, hp: 280, t: 24, c: { wood: 120, stone: 40 }, age: 2, vis: 5, lt: 4 },
+  tapinak: { n: 'Tapınak çemberi', d: 'On iki dikilitaş. Her biri klana bir hayvanın gücünü verir.', s: 5, hp: 1600, t: 40, c: { wood: 100, stone: 120 }, age: 2, lt: 6, vis: 9, one: 1 },
   tarla: { n: 'Siyez tarlası', d: 'En çok 3 kişi çalışır, hiç tükenmez.', s: 2, hp: 100, t: 14, c: { wood: 60 }, age: 3, vis: 3, walk: 1 },
   agil: { n: 'Ağıl', d: 'Koyun ve keçi. İşçisiz yiyecek verir.', s: 3, hp: 240, t: 24, c: { food: 150, wood: 120 }, age: 3, vis: 4 },
   duvar: { n: 'Taş sur', d: 'Akıncıları durdurur. Art arda dizilir.', s: 1, hp: 420, t: 5, c: { stone: 12 }, age: 4, vis: 2, multi: 1 },
   kapi: { n: 'Kapı', d: 'Yalnız senin klanın geçer.', s: 1, hp: 420, t: 8, c: { wood: 20, stone: 15 }, age: 4, vis: 2, gate: 1 },
-  kule: { n: 'Gözcü kulesi', d: 'Menziline gireni oklar.', s: 1, hp: 480, t: 24, c: { wood: 60, stone: 110 }, age: 4, vis: 10, atk: 9, r: 6.5, cd: 1.3 },
+  kule: { n: 'Gözcü kulesi', d: 'Menziline gireni oklar.', s: 1, hp: 480, t: 24, c: { wood: 60, stone: 110 }, age: 4, vis: 10, lt: 5, atk: 9, r: 6.5, cd: 1.3 },
   rcadir: { n: 'Rakip çadırı', d: 'Hepsini yıkarsan akınlar bir süre durur.', s: 2, hp: 380, t: 1, vis: 0 },
 };
 const BUILD = ['kulube', 'ambar', 'avkampi', 'atolye', 'tapinak', 'tarla', 'agil', 'duvar', 'kapi', 'kule'];
@@ -174,5 +174,5 @@ const ACH = {
 };
 
 // Sürüm: index.html içindeki ?v= değerleriyle aynı olmalı
-const VER = '0.9.1-beta';
+const VER = '0.9.2-beta';
 const REPO = 'https://github.com/cinnetcrash/gobektepe-tarihsel-strateji-oyunu';

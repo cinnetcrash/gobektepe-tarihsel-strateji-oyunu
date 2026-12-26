@@ -215,7 +215,9 @@ const dayN = () => 1 + Math.floor(G.t / DAY);
 const tod = () => G.t % DAY / DAY;
 const dark = () => { const t = tod(); return t < .06 ? 1 - t / .06 : t < NIGHT0 - .08 ? 0 : t < NIGHT0 ? (t - NIGHT0 + .08) / .08 : 1; };
 const lightR = () => !G.lit ? 0 : G.res.wood > 0 ? 8.5 + G.age * .6 : 4;
-const inLight = (x, y) => G.lit && Math.hypot(x - HX - .5, y - HY - .5) < lightR();
+// yapıların ışığı: ocak yanıyorsa ve yapı bittiyse; odun yoksa kısılır
+const bLight = b => G.lit && b.team === 0 && b.prog >= 1 && B[b.k].lt ? B[b.k].lt * (G.res.wood > 0 ? 1 : .6) : 0;
+const inLight = (x, y) => { if (!G.lit) return false; if (Math.hypot(x - HX - .5, y - HY - .5) < lightR()) return true; for (const b of G.blds) { const r = bLight(b); if (r && Math.hypot(x - b.x - b.s / 2, y - b.y - b.s / 2) < r) return true; } return false; };
 const techCost = k => { const l = T[k].inf ? G.tech[k] || 0 : 0, c = {}; for (const r in T[k].c) c[r] = Math.round(T[k].c[r] * Math.pow(1.35, l)); return c; };
 const pilCost = () => { const n = pillars() + G.blds.reduce((a, b) => a + b.q.filter(q => q.t === 'p').length, 0); return { stone: Math.round((60 + 28 * n) * M.pil), food: Math.round((50 + 24 * n) * M.pil) }; };
 const perkCost = k => Math.round(PERKS[k].c * Math.pow(1.4, G.perks[k] || 0));
@@ -505,7 +507,7 @@ function reveal() {
   const eye = (x, y, r) => { const x0 = Math.max(0, x - r | 0), x1 = Math.min(N - 1, x + r | 0), y0 = Math.max(0, y - r | 0), y1 = Math.min(N - 1, y + r | 0); for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) if ((i + .5 - x) ** 2 + (j + .5 - y) ** 2 < r * r) { const c = ix(i, j); G.vis[c] = 1; G.exp[c] = 1; } };
   const k = dark() > .5 ? .8 : 1;
   for (const u of G.units) if (u.team === 0) eye(u.x, u.y, (u.k === 'kopek' ? 9 : 7) * k);
-  for (const b of G.blds) if (b.team === 0) eye(b.x + b.s / 2, b.y + b.s / 2, b.k === 'ocak' ? 9 : B[b.k].vis);
+  for (const b of G.blds) if (b.team === 0) eye(b.x + b.s / 2, b.y + b.s / 2, b.k === 'ocak' ? 9 : b.prog >= 1 ? B[b.k].vis : Math.min(4, B[b.k].vis));
 }
 function raid() {
   G.raidN++; G.st.raids++; const L = G.raidN, n = Math.min(40, Math.max(1, Math.round((1.4 + L * .85 * (.8 + .2 * diff())) * dif().size))), [cx, cy] = G.camp;
