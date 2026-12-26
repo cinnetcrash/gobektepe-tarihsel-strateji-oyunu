@@ -306,7 +306,7 @@ function nearNode(x, y, test, max = 14, skip) {
 
 // ---- emirler ----
 function stop(u) { u.st = 'idle'; u.path = null; u.tg = 0; u.g = null; u.w = 0; }
-const yeni = u => { stop(u); u.home = null; u.kac = 0; u.kb = 0; };   // yeni emir: eski yer ve kaçış unutulur
+const yeni = u => { stop(u); u.home = null; u.kac = 0; u.kb = 0; u.vk = 0; u.yon = 0; };   // yeni emir: eski yer ve kaçış unutulur
 // iki nokta arası, omuz payıyla birlikte açık mı?
 function los(x0, y0, x1, y1, team) {
   const dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy), n = Math.ceil(d / .22), px = -dy / (d || 1) * .24, py = dx / (d || 1) * .24;
@@ -328,6 +328,44 @@ function oMove(us, x, y, atk) {
     if (!pass(ix(tx | 0, ty | 0), u.team)) { tx = x; ty = y; }
     setPath(u, [tx, ty]); u.st = atk && U[u.k].mil ? 'amove' : 'move'; u.dst = [tx, ty];
   });
+}
+// diziliş: 0 küme, 1 saf, 2 kol, 3 çember. Yakın dövüşçüler önde ya da dışta, okçular korunaklı yerde durur
+const DIZ = ['Küme', 'Saf', 'Kol', 'Çember'], onde = u => u.k !== 'okcu' && u.k !== 'saman';
+function dizYer(us, tip, x, y, a) {   // her birimin yeri: [birim, x, y]
+  const c = Math.cos(a), s = Math.sin(a), yan = u => (u.x - x) * -s + (u.y - y) * c, A = us.filter(onde), O = us.filter(u => !onde(u)), out = [], S = .85;
+  if (tip === 3) {
+    // herkes bulunduğu yöne en yakın yere gider
+    const don = l => l.sort((p, q) => { const f = u => (Math.atan2(u.y - y, u.x - x) - a + 9.4248) % 6.2832; return f(p) - f(q); }), D = A.length ? A : O, r = Math.max(1.3, D.length * S / 6.283);
+    don(D).forEach((u, i) => { const t = a - 3.1416 + (i + .5) * 6.2832 / D.length; out.push([u, x + Math.cos(t) * r, y + Math.sin(t) * r, t]); });
+    if (D === A && O.length) { const q = O.length === 1 ? 0 : Math.max(.45, Math.min(r - .8, O.length * S / 6.283)); don(O).forEach((u, i) => { const t = a - 3.1416 + (i + .5) * 6.2832 / O.length; out.push([u, x + Math.cos(t) * q, y + Math.sin(t) * q, t]); }); }
+    return out;
+  }
+  const rows = [], w = tip === 2 ? 2 : Math.max(4, Math.min(10, Math.ceil(us.length / 2)));
+  for (const l of [A, O]) { l.sort((p, q) => (q.x - p.x) * c + (q.y - p.y) * s); for (let i = 0; i < l.length; i += w) rows.push(l.slice(i, i + w).sort((p, q) => yan(p) - yan(q))); }
+  rows.forEach((l, j) => l.forEach((u, i) => { const d = ((rows.length - 1) / 2 - j) * S, e = (i - (l.length - 1) / 2) * S; out.push([u, x + c * d - s * e, y + s * d + c * e, a]); }));
+  return out;
+}
+function oDiz(us, x, y, a) {
+  const dolu = new Set(), v = Math.min(...us.map(u => U[u.k].sp)), out = dizYer(us, G.diz, x, y, a);
+  for (const p of out) {
+    let [u, X, Y, t] = p; const c = (X | 0) + ',' + (Y | 0);
+    if (!inb(X | 0, Y | 0) || X < 0 || Y < 0 || !pass(ix(X | 0, Y | 0), 0)) {   // yer kapalıysa en yakın boş kare
+      let b = null, bd = 1e9; for (let j = -4; j < 5; j++) for (let i = -4; i < 5; i++) { const q = Math.floor(X) + i, r = Math.floor(Y) + j; if (!inb(q, r) || !pass(ix(q, r), 0) || !RC[ix(q, r)] || dolu.has(q + ',' + r)) continue; const d = Math.hypot(q + .5 - X, r + .5 - Y); if (d < bd) { bd = d; b = [q + .5, r + .5]; } }
+      [X, Y] = b || [x, y]; dolu.add((X | 0) + ',' + (Y | 0)); p[1] = X; p[2] = Y;
+    }
+    oMove([u], X, Y, 1); u.vk = v; u.yon = Math.cos(t) - Math.sin(t) >= 0 ? 1 : -1;
+  }
+  return out;
+}
+// yürüyüş emri: savaşçılar seçili dizilişle, ötekiler küme hâlinde
+function yuru(us, x, y) {
+  const S = G.diz ? us.filter(u => U[u.k].mil) : [], o = S.length > 1 ? us.filter(u => !S.includes(u)) : us; if (o.length) oMove(o, x, y, 1); if (S.length < 2) return [];
+  const mx = S.reduce((a, u) => a + u.x, 0) / S.length, my = S.reduce((a, u) => a + u.y, 0) / S.length, uz = Math.hypot(x - mx, y - my) > 1; return oDiz(S, x, y, uz ? Math.atan2(y - my, x - mx) : Math.atan2(y - HY, x - HX));
+}
+// oldukları yerde dizilirler; yüzleri merkezden dışarı bakar
+function hizala(us, tip) {
+  G.diz = tip; us = us.filter(u => U[u.k].mil); if (us.length < 2) return []; const x = us.reduce((a, u) => a + u.x, 0) / us.length, y = us.reduce((a, u) => a + u.y, 0) / us.length;
+  if (!tip) { oMove(us, x, y, 1); return []; } return oDiz(us, x, y, Math.atan2(y - HY, x - HX));
 }
 function oGather(u, g) {   // g: {n:kare} | {b:tarla}
   if (u.k !== 'insan') return; const r = g.b ? 'food' : NODE[G.node[g.n].t].r;
@@ -476,7 +514,7 @@ function zemin(u) {
 const tepe = (a, b) => 1 + clamp((hgt(a.x, a.y) - hgt(b.x + (b.s || 0) / 2, b.y + (b.s || 0) / 2)) / 200, -.2, .3);
 function step(u, dt) {     // yolu izle; bitince true
   if (!u.path) return true;
-  let v = U[u.k].sp * (u.team === 0 ? M.speed : 1) * dt * zemin(u);
+  let v = (u.vk || U[u.k].sp) * (u.team === 0 ? M.speed : 1) * dt * zemin(u);
   while (u.pi < u.path.length) {
     const [tx, ty] = u.path[u.pi], dx = tx - u.x, dy = ty - u.y, d = Math.hypot(dx, dy), k = d <= v ? 1 : v / d, nx = u.x + dx * k, ny = u.y + dy * k;
     const c = ix(nx | 0, ny | 0), o = ix(u.x | 0, u.y | 0);
@@ -511,6 +549,7 @@ function tickUnit(u, dt) {
   if (slow && u.k === 'insan' && u.team === 0 && oto() && u.st !== 'enter' && budget > 0 && !(u.st === 'attack' && u.man && (G.by.get(u.tg) || u).team === 1) && !(u.st === 'move' && (!u.kac || G.t - u.kt < 2))) { const o = korku(u, 6); if (o) { budget--; kac(u, o); } else if (u.kac && u.st === 'idle' && !korku(u, 10)) isine(u); }
   switch (u.st) {
     case 'idle': {
+      if (u.yon) { u.f = u.yon; u.yon = 0; u.vk = 0; }
       if (u.team === 0) { if (d.mil && slow) { const t = acquire(u, 7.5) || enYakin(u, 60); if (t) { const h = u.home || [u.x, u.y]; oAttack(u, t); u.man = 0; u.home = h; } else if (u.home && Math.hypot(u.home[0] - u.x, u.home[1] - u.y) > 2) { const h = u.home; oMove([u], ...h); } } }
       else if (u.team === 1) { if (slow) { const t = acquire(u, u.guard ? 6 : 9); if (t) { oAttack(u, t); u.man = 0; } else if (!u.guard) { const hs = G.blds.filter(b => b.team === 0); if (hs.length) { u.stuck = (u.stuck || 0) + 1; const w = u.stuck < 2 && AIM[u.aim] ? hs.filter(b => AIM[u.aim].includes(b.k)) : [], near = (a, b) => dist(u, a) < dist(u, b) ? a : b; oAttack(u, w.length ? w.reduce(near) : u.stuck > 1 ? hs.reduce((a, b) => dist(u, a) < dist(u, b) ? a : b) : hs[0]); u.man = 0; } } } }
       else if (u.k === 'kurt') { if (slow) { if (dark() < .4) { const a = Math.atan2(u.y - HY, u.x - HX); oMove([u], clamp(u.x + Math.cos(a) * 12, .5, N - .6), clamp(u.y + Math.sin(a) * 12, .5, N - .6)); u.gone = 1; } else { const t = acquire(u, 16); if (t) { oAttack(u, t); u.man = 0; } else if (Math.random() < .3) { const a = rnd(6.28); oMove([u], clamp(u.x + Math.cos(a) * 5, 1, N - 1), clamp(u.y + Math.sin(a) * 5, 1, N - 1)); } } } }
@@ -810,7 +849,7 @@ function checkSave(str) {
   for (const [t, m] of [[o.tech, T], [o.perks, PERKS], [o.ach || {}, ACH]]) for (const k in t) if (!has(m, k) || !num(t[k], 0, 1e5)) bad();
   for (const f of o.finds || []) if (!has(FINDS, f.k) || !int(f.x, 0, N - 1) || !int(f.y, 0, N - 1)) bad();
   if (o.fr !== undefined && (!list(o.fr, 3) || o.fr.some(p => !list(p, 2) || p.length !== 2 || !num(p[0], 0, N - 1) || !num(p[1], 0, N - 1)))) bad();
-  if (o.hv !== undefined && o.hv !== 2) bad(); if (o.sav !== undefined && !int(o.sav, 0, 1)) bad();
+  if (o.hv !== undefined && o.hv !== 2) bad(); if (o.diz !== undefined && !int(o.diz, 0, 3)) bad(); if (o.sav !== undefined && !int(o.sav, 0, 1)) bad();
   if (o.dif !== undefined && !int(o.dif, 0, DIFS.length - 1)) bad();
   if (o.gq && (!['got', 'day', 'kill', 'pil', 'pop'].includes(o.gq.t) || !num(o.gq.n, 0, 1e9) || (o.gq.t === 'got' && (!RES.includes(o.gq.r) || !num(o.gq.s, 0, 1e12))))) bad();
   return o;

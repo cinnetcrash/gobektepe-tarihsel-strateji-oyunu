@@ -57,6 +57,7 @@ h1,h2{font-family:Metamorphous,"Palatino Linotype",serif;font-weight:400;line-he
 #ver{display:inline-block;margin-top:10px;background:var(--ink);color:#421611;font-weight:800;font-size:15px;padding:3px 12px;border-radius:8px}.ver{color:var(--dim)}
 #title{z-index:9}a.btn{color:inherit;text-decoration:none}a.btn.go{color:#35100a}.btn.mid{text-align:center}#cerr{color:#ffc27a;font-weight:700;min-height:1.4em}
 textarea{width:100%;font:500 14px/1.35 ui-monospace,Menlo,Consolas,monospace;background:var(--deep);color:var(--ink);border:2px solid var(--lift);border-radius:10px;padding:10px;resize:vertical;user-select:text;-webkit-user-select:text;word-break:break-all}textarea:focus-visible{outline:3px solid #fff3c8}#inf{word-break:normal}
+#sal button{position:fixed;left:-24px;top:-24px;width:48px;height:48px;padding:0;z-index:3;animation:nabiz .8s ease-in-out infinite alternate}#sal button[hidden]{display:none}#sal svg{position:absolute;inset:0;width:48px;height:48px;overflow:visible}#sal b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px}@keyframes nabiz{to{opacity:.7}}
 #arrow{position:fixed;left:0;top:0;width:0;height:0;z-index:5;pointer-events:none}#arrow[hidden]{display:none}#arrow svg{position:absolute;left:-20px;bottom:0;width:40px;height:46px;animation:bob .7s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-10px)}}
 .gd{background:var(--ink);color:#421611;text-shadow:none;border-radius:12px;padding:10px 12px;box-shadow:0 4px 0 var(--deep)}.gd u{background:#dcc49c!important}.gd button{min-height:44px;margin:4px 0 -8px -10px;padding:0 10px;font-weight:800;color:#8a2f1e}
 #load{font-weight:700;text-align:center}
@@ -64,7 +65,7 @@ textarea{width:100%;font:500 14px/1.35 ui-monospace,Menlo,Consolas,monospace;bac
 #bot{flex-direction:column-reverse;align-items:stretch;gap:6px}#side{width:100%;display:flex;align-items:flex-end;justify-content:space-between;flex-direction:row-reverse}#mini{width:132px;height:66px;border-width:3px}#tools{flex-wrap:wrap}#tools button{padding:0 10px}
 #panel{grid-template-columns:minmax(0,1fr);gap:6px;padding:8px 10px}#who p{font-size:14px}#acts{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}.act{flex:none;width:78px}#quest{top:calc(100px + env(safe-area-inset-top,0px))}#msgs{top:calc(176px + env(safe-area-inset-top,0px))}#que{position:absolute;right:20px;margin-top:0}#que button{width:34px;height:34px}}
 @media(max-width:480px){#top{flex-wrap:wrap}#res{order:2;flex:1 0 100%}#sky{flex:1}#ctl button{height:40px}#quest{top:calc(92px + env(safe-area-inset-top,0px))}}
-@media(max-height:480px){#msgs{left:auto;right:10px;transform:none;width:auto;justify-items:end;max-width:calc(54vw - 34px)}#title header p{display:none}#title h1{font-size:44px;margin:0}#title nav{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;width:min(760px,96vw);max-width:none}#title nav>*{flex:1 1 200px;width:auto}#quest{width:min(360px,46vw)}#mini{width:120px;height:60px;border-width:3px}#acts{max-height:88px}.gd{padding:6px 10px}#quest .gd span{font-size:14px}#quest{top:calc(58px + env(safe-area-inset-top,0px))}}
+@media(max-height:480px){#msgs{left:auto;right:10px;transform:none;width:auto;justify-items:end;max-width:calc(54vw - 34px)}#title header p{display:none}#title h1{font-size:44px;margin:0}#title nav{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;width:min(760px,96vw);max-width:none}#title nav>*{flex:1 1 200px;width:auto}#quest{width:min(360px,46vw)}#mini{width:120px;height:60px;border-width:3px}#panel{grid-template-columns:96px minmax(0,1fr);gap:8px}#who p{font-size:13.5px}#acts{max-height:92px;flex-wrap:nowrap;overflow-x:auto}#acts .act{flex:none;width:76px}.gd{padding:6px 10px}#quest .gd span{font-size:14px}#quest{top:calc(58px + env(safe-area-inset-top,0px))}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -76,11 +77,11 @@ textarea{width:100%;font:500 14px/1.35 ui-monospace,Menlo,Consolas,monospace;bac
 <div class="hud" id="quest"></div><div class="hud" id="msgs" role="status"></div>
 <div class="hud" id="bot"><div id="panel" hidden><div id="who"></div><div id="acts"></div></div>
 <div id="side"><canvas id="mini" width="400" height="200" aria-label="Mini harita"></canvas><div id="tools"><button id="bIdle" title="Sıradaki boşta toplayıcı (.)">Boşta 0</button><button id="bArmy" title="Bütün savaşçıları seç (,)">Savaşçılar</button><button id="bAuto" title="Boştakiler kendiliğinden iş bulsun">Otomatik</button><button id="bDunya" title="Dünya haritası (M)">Dünya</button><button id="bBox" title="Alan seçme kipi">Alan seç</button></div></div></div>
-<div id="tip"></div><div id="arrow" aria-hidden="true" hidden><svg viewBox="0 0 40 46"><path d="M20 45L3 25h9V2h16v23h9z" fill="#ffd25e" stroke="#421611" stroke-width="3" stroke-linejoin="round"/></svg></div>
+<div id="sal"></div><div id="tip"></div><div id="arrow" aria-hidden="true" hidden><svg viewBox="0 0 40 46"><path d="M20 45L3 25h9V2h16v23h9z" fill="#ffd25e" stroke="#421611" stroke-width="3" stroke-linejoin="round"/></svg></div>
 <div class="modal" id="modal" hidden><div class="box" role="dialog" aria-modal="true"></div></div>
 <div id="title"><canvas></canvas><header><h1>Taş Tepeler</h1><p>Karanlıkta bir avuç insan. Önce ateş, sonra taşlar.</p><span id="ver"></span></header><nav id="nav"><div id="load">Kayıtlar aranıyor…</div></nav></div>
-<script src="data.js?v=0.13.0-beta"></script><script src="sim.js?v=0.13.0-beta"></script><script src="sunucu.js?v=0.13.0-beta"></script>
-<script src="dunya.js?v=0.13.0-beta"></script>
-<script src="cevrimici.js?v=0.13.0-beta"></script><script src="render.js?v=0.13.0-beta"></script><script src="harita.js?v=0.13.0-beta"></script><script src="ui.js?v=0.13.0-beta"></script>
+<script src="data.js?v=0.14.0-beta"></script><script src="sim.js?v=0.14.0-beta"></script><script src="sunucu.js?v=0.14.0-beta"></script>
+<script src="dunya.js?v=0.14.0-beta"></script>
+<script src="cevrimici.js?v=0.14.0-beta"></script><script src="render.js?v=0.14.0-beta"></script><script src="harita.js?v=0.14.0-beta"></script><script src="ui.js?v=0.14.0-beta"></script>
 </body>
 </html>
