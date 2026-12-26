@@ -27,7 +27,7 @@ Yeni oyunda rehber açılır ve ilk beş dakikada her adımı bir okla gösterir
 1. **Topla.** Bir toplayıcı seç, ağaca, yemiş çalısına ya da çakmaktaşına gönder.
 2. **Ateşi yak.** 20 odun ve 10 çakmaktaşı birikince ocağı seçip "Ateşi yak" düğmesine bas. İşaret turuncu bölgedeyken üç kez vur.
 3. **Kampı büyüt.** Ocaktan toplayıcı yetiştir. Kulübe nüfus sınırını artırır, çevresini açar ve geceleri aydınlatır; ambar taşıma yolunu kısaltır.
-4. **Savun.** İlk akın ateşten yaklaşık yedi dakika sonra gelir. Av kampı kurup savaşçı yetiştir. Geceleri ışığın dışında kurtlar dolaşır. Ocak yanarken biten yapılar da çevresini aydınlatır, kurtlar ışıktakilere saldırmaz. İşçi ve savaşçılar kulübe ve kulelere sığınabilir (yapı başına 5 kişi): içeride zarar görmez ve iyileşirler, savaşçılar içeriden ok atar.
+4. **Savun.** İlk akın ateşten yaklaşık yedi dakika sonra gelir. Av kampı kurup savaşçı yetiştir. Geceleri ışığın dışında kurtlar dolaşır. Ocak yanarken biten yapılar da çevresini aydınlatır, kurtlar ışıktakilere saldırmaz. İşçi ve savaşçılar kulübe ve kulelere sığınabilir (yapı başına 5 kişi): içeride zarar görmez ve iyileşirler, savaşçılar içeriden ok atar. Boştaki savaşçılar merkeze saldıranın üstüne kendiliğinden gider, sonra yerine döner. İşçiler silahlı düşmandan kaçıp yakındaki eve sığınır, tehlike geçince işine döner. İkisini menüden kapatabilirsin.
 5. **Dikilitaşları dik.** Dikilitaş çağında tapınak çemberini kur. Diktiğin her taş için üç hayvandan birini seçersin; hayvanın gücü o yerleşim boyunca sürer.
 6. **Göç et.** Tarım çağına ulaşıp 8 dikilitaş dikince tapınağı gömüp yeni bir tepeye geçebilirsin. Kazandığın miras puanlarıyla kalıcı güçler alırsın, ama rakipler de güçlenir.
 
@@ -74,6 +74,8 @@ Her oyun günü bir mevsimdir ve her dördüncü gün kış gelir. Kışın yaba
 
 Yağmur, toz, sis ve tipi yalnız görüntüdür.
 
+Yükselti oyunu etkiler: yokuş yukarı yürüyen yavaşlar, yüksekten vuran daha sert, aşağıdan vuran daha zayıf vurur. Dereler sığdır; geçilir ama yavaşlatır, içine yalnız sur ve kapı kurulur.
+
 Haritanın karanlık bölgelerinde mağara, ata mezarı, şifalı pınar, obsidyen ocağı, terk edilmiş kamp ve kaya resmi saklıdır. Yanına birini gönderince ödülünü alırsın.
 
 ## Zorluk ve başarılar
@@ -82,7 +84,7 @@ Sakin, Dengeli ve Çetin olmak üzere üç zorluk var; oyun sırasında menüden
 
 ## Dünya haritası
 
-"Dünya" düğmesi (ya da M) Akdeniz'den Batman'a uzanan haritayı açar. Üstünde seninki dışında on bir vadi var; en yakın birkaçını ateşi yakınca tanırsın, uzaktakiler çağ atladıkça açılır. Komşular şimdilik bilgisayarın yönettiği klanlar.
+"Dünya" düğmesi (ya da M) Akdeniz'den Batman'a uzanan haritayı açar. Üstünde seninki dışında on bir vadi var; en yakın birkaçını ateşi yakınca tanırsın, uzaktakiler çağ atladıkça açılır. Komşuları bilgisayar yönetir; istersen yakındakilerin yerine gerçek oyuncular gelir.
 
 - **Kervan:** Her klanın bol bir malı ve aradığı bir mal var. Aradığını götürüp bolca verdiğini istersen kârlı çıkarsın. Karşılık istemezsen hediye olur ve dostluk daha çok artar. Düşman klanların yanından geçen kervan pusuya düşebilir; muhafız ekle.
 - **İttifak:** Dostluk 60 olunca 150 yiyecek ve 60 inançla kurulur. Müttefikler büyük akınlardan önce savaşçı yollar.
@@ -92,7 +94,7 @@ Yoldaki insanlar dönene kadar vadide yoktur. Göç edince dünya ve dostluklar 
 
 ### Gerçek komşular
 
-Sunucu kurulduysa Dünya ekranında "Katıl" düğmesi çıkar. Herkes kendi vadisinde oynar; dört komşu vadiye başka oyuncular yerleşir. Onlara kervan yollayabilir, ittifak kurabilir ya da akın yapabilirsin. Üyelik gerekmez. Yokken gelen akın köyünü yıkmaz, malının en çok %15'ini alır ve seni 8 saat koruma altına sokar. Yeni klanlar ilk 24 saat korunur.
+Dünya ekranında "Katıl" düğmesi çıkar. Herkes kendi vadisinde oynar; dört komşu vadiye başka oyuncular yerleşir. Onlara kervan yollayabilir, ittifak kurabilir ya da akın yapabilirsin. Üyelik gerekmez. Yokken gelen akın köyünü yıkmaz, malının en çok %15'ini alır ve seni 8 saat koruma altına sokar. Yeni klanlar ilk 24 saat korunur.
 
 Oyunu bir adreste açmak ve sunucuyu kurmak için: [docs/cevrimici-kurulum.md](docs/cevrimici-kurulum.md)
 

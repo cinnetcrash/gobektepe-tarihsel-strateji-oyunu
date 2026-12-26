@@ -2,13 +2,10 @@
 // Çizim: izometrik dünya, önbellekli yapı görselleri, sis ve gece ışığı.
 const TW = 32, TH = 16;
 const cam = { x: 0, y: 0, z: 1 };
-let cv, cx2, W = 0, H = 0, DPR = 1, ground, miniC, fogC, fogX, nightC, nightX, waterT = [], waterP, DEC = [], shC, shX;
+let cv, cx2, W = 0, H = 0, DPR = 1, ground, miniC, fogC, fogX, nightC, nightX, waterT = [], waterP, DERE = [], DEC = [], shC, shX;
 let AL = 1;                          // iki simülasyon adımı arasındaki oran
 const at = u => u.px === undefined || Math.abs(u.x - u.px) + Math.abs(u.y - u.py) > 1 ? [u.x, u.y] : [u.px + (u.x - u.px) * AL, u.py + (u.y - u.py) * AL];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// yükselti: yalnız görüntü. Köşe başına piksel; su, harita kenarı ve kampın çevresi düz
-const HMAX = 104; let HG = null, FLAT = false;
-const hgt = (x, y) => { if (!HG || FLAT) return 0; x = clamp(x, 0, N - .001); y = clamp(y, 0, N - .001); const i = x | 0, j = y | 0, u = x - i, v = y - j, k = j * (N + 1) + i; return (HG[k] * (1 - u) + HG[k + 1] * u) * (1 - v) + (HG[k + N + 1] * (1 - u) + HG[k + N + 2] * u) * v; };
 const isoF = (x, y) => [(x - y) * TW, (x + y) * TH];
 const iso = (x, y) => [(x - y) * TW, (x + y) * TH - hgt(x, y)];
 // dünya pikselinden kareye: öndeki yamaç kazanır
@@ -24,17 +21,6 @@ function line(c, s, w, ...p) { c.strokeStyle = s; c.lineWidth = w; c.lineCap = c
 const FW = 512, FH = 256; let fogW, fogWX, fogIm, fogL, fogU, PATHS = new WeakMap();
 
 // ---- zemin ----
-function buildHeight() {
-  const M1 = N + 1, a = noise(G.seed + 31, 10), b = noise(G.seed + 32, 4.5), sm = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); }, D = new Float32Array(M1 * M1).fill(99), h = new Float32Array(M1 * M1);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (G.ter[ix(x, y)] >= 3) for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) D[(y + j) * M1 + x + i] = 0;
-  for (const s of [1, -1]) for (let q = 0; q < M1 * M1; q++) { const k = s > 0 ? q : M1 * M1 - 1 - q, x = k % M1, y = k / M1 | 0; for (const [i, j, w] of [[1, 0, 1], [0, 1, 1], [1, 1, 1.41], [-1, 1, 1.41]]) { const X = x - i * s, Y = y - j * s; if (X >= 0 && Y >= 0 && X < M1 && Y < M1) D[k] = Math.min(D[k], D[Y * M1 + X] + w); } }
-  for (let y = 0; y < M1; y++) for (let x = 0; x < M1; x++) {
-    let v = clamp((a(x, y) * .78 + b(x, y) * .22 - .27) / .46, 0, 1); const k = v * 3, f = Math.floor(k); v = .3 * v + .7 * (f + sm((k - f - .62) / .38)) / 3;   // basamaklı sırtlar
-    const c = sm((Math.hypot(x - HX - .5, y - HY - .5) - 7) / 7); v = v * c + .5 * (1 - c);
-    h[y * M1 + x] = HMAX * v * sm((D[y * M1 + x] - .5) / 4.5) * sm(Math.min(x, y, N - x, N - y) / 6);
-  }
-  HG = h;
-}
 // düz çizilmiş zemini yükseltiye göre yukarı iter; öndeki satır arkadakini örter
 function warpGround() {
   const w = ground.width, h = ground.height, c = ground.getContext('2d'), a = c.getImageData(0, 0, w, h), out = c.createImageData(w, h), S = new Uint32Array(a.data.buffer), O = new Uint32Array(out.data.buffer), C = 16, gw = w / C + 1, gh = h / C + 1, g = new Float32Array(gw * gh), top = new Int16Array(w).fill(h);
@@ -50,6 +36,13 @@ function buildGround() {
     const fx = x / R, fy = y / R, o = y * S + x; F[o] = n3(fx, fy); V[o] = n1(fx, fy) * .7 + n2(fx, fy) * .3;
     T[o] = G.ter[ix(clamp(fx + (n2(fx + 9, fy) - .5) * 1.7 + (F[o] - .5) * .35, 0, N - 1) | 0, clamp(fy + (n2(fx, fy + 9) - .5) * 1.7 + (F[o] - .5) * .35, 0, N - 1) | 0)];
   }
+  // derelerin kıyıya uzaklığı (kare); eksi değer suyun içi
+  const DS = new Float32Array(S * S).fill(9); DERE = [];
+  if (G.hv === 2) for (const { p, w } of dereler(G.seed, G.site)) {
+    const yol = new Path2D(); let a0 = 1;
+    for (let i = 0; i < p.length; i++) { const [x, y] = p[i]; if (!inb(x | 0, y | 0) || G.ter[ix(x | 0, y | 0)] === 3) { a0 = 1; continue; } const [a, b] = iso(x, y); if (a0) yol.moveTo(a, b); else yol.lineTo(a, b); a0 = 0; } DERE.push({ yol, w });
+    for (let i = 1; i < p.length; i++) { const l = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]), n = Math.max(1, Math.ceil(l * 6)); for (let k = 0; k < n; k++) { const X = (p[i - 1][0] + (p[i][0] - p[i - 1][0]) * k / n) * R, Y = (p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k / n) * R; for (let y = Math.max(0, Y - 16 | 0); y <= Math.min(S - 1, Y + 16); y++) for (let x = Math.max(0, X - 16 | 0); x <= Math.min(S - 1, X + 16); x++) { const d = Math.hypot(x - X, y - Y) / R - w, o = y * S + x; if (d < DS[o]) DS[o] = d; } } }
+  }
   const q = (x, y) => clamp(y, 0, S - 1) * S + clamp(x, 0, S - 1), near = (x, y, d, k) => { let n = 0; for (const [a, b] of [[d, 0], [-d, 0], [0, d], [0, -d], [d, d], [-d, -d], [d, -d], [-d, d]]) if (T[q(x + a, y + b)] === k) n++; return n / 8; };
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const p = y * S + x, t = T[p], v = V[p], f = F[p], g = s.g, k = clamp((t === 1 ? .1 : .65) + (v - .5) * 1.1, 0, 1); let c = [0, 1, 2].map(i => g[0][i] * (1 - k) + g[1][i] * k);
@@ -62,6 +55,12 @@ function buildGround() {
       if (st > 0 && t < 2) { const l = Math.sin(h * .62 + f * 3) * .5 + .5, z = [176 + l * 34, 160 + l * 32, 128 + l * 28]; c = c.map((q, i) => q * (1 - st * .85) + z[i] * st * .85); m -= st * (1 - l) * .14; }
     }
     if (t !== 3) { const w = near(x, y, 2, 3) * .6 + near(x, y, 5, 3) * .4; if (w) { const e = Math.min(1, w * 2); c = c.map((z, i) => z * (1 - e) + [170, 146, 104][i] * e); m = m * (1 - e * .5) + .5 * e; } else if (t !== 2) { const e = near(x, y, 2, 2) * .5; c = c.map((z, i) => z * (1 - e) + [190, 172, 128][i] * e); } }
+    if (DS[p] < 1.7 && t !== 3) {
+      const e = DS[p] + (f - .5) * .3 + (v - .5) * .3, kar = (z, a) => { c = c.map((q, i) => q * (1 - a) + z[i] * a); };
+      if (e > .32) kar([98, 130, 58], .6 * (1 - (e - .32) / 1.6)); else { kar(f > .56 ? [176, 164, 134] : [126, 108, 76], .85 * Math.min(1, (.42 - e) / .2)); m = .9 + f * .22; }
+      const su = clamp((.1 - e) / .2, 0, 1); if (su) { const d = clamp((-e - .04) / .42, 0, 1), k = f > .66 ? .4 : 0, z = [160 - 56 * d, 198 - 36 * d, 180 - 20 * d].map((q, i) => q * (1 - k) + [150, 138, 112][i] * k); kar(z, su); m = m * (1 - su) + (.96 + f * .1) * su; }
+      else if (e < .32) { kar(f > .56 ? [176, 164, 134] : [126, 108, 76], .85); m = .9 + f * .22; } else kar([98, 130, 58], .6 * (1 - (e - .32) / 1.6));
+    }
     const o = p * 4; im.data[o] = c[0] * m; im.data[o + 1] = c[1] * m; im.data[o + 2] = c[2] * m; im.data[o + 3] = 255;
   }
   lx.putImageData(im, 0, 0);
@@ -69,7 +68,7 @@ function buildGround() {
   c.transform(TW / R, TH / R, -TW / R, TH / R, 0, 0); c.drawImage(lo, 0, 0); c.restore(); c.translate(N * TW, 0);
   const r = rng(G.seed + 5);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const t = G.ter[ix(x, y)]; if (t === 3) { waterT.push([x, y]); continue; }
+    const t = G.ter[ix(x, y)]; if (t === 3) { waterT.push([x, y]); continue; } if (t === 5) continue;
     const bloom = n2(x + 40, y) > .62 ? ['#d8452e', '#f0c84a', '#f4ead8'][(n1(x, y + 40) * 9 | 0) % 3] : null;
     for (let i = 0; i < 5; i++) {
       const [a, b] = isoF(x + r(), y + r()), q = r();
@@ -80,10 +79,10 @@ function buildGround() {
     }
   }
   // süs bitkileri ve taşlar: yalnız görüntü, yolu kapatmaz
-  DEC = []; const dr = rng(G.seed + 77), wet = (x, y) => { for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (inb(x + i, y + j) && G.ter[ix(x + i, y + j)] === 3) return true; return false; };
+  DEC = []; const dr = rng(G.seed + 77), wet = (x, y) => { for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (inb(x + i, y + j) && (G.ter[ix(x + i, y + j)] === 3 || G.ter[ix(x + i, y + j)] === 5)) return true; return false; };
   for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
-    const t = G.ter[ix(x, y)], a = dr(), px = x + dr(), py = y + dr(), v = dr() * 3 | 0; if (t === 3 || t === 4) continue;
-    if (wet(x, y)) { if (a < .6) DEC.push([px, py, 'kamis', v]); } else if (t === 2) { if (a < .07) DEC.push([px, py, 'cakil', v]); } else if (n2(x, y) > .55 ? a < .34 : a < .07) DEC.push([px, py, a < .02 ? 'cali' : 'ot', v]); else if (a > .994) DEC.push([px, py, dr() < .5 ? 'kutuk' : 'kafatasi', 0]);
+    const t = G.ter[ix(x, y)], a = dr(), px = x + dr(), py = y + dr(), v = dr() * 3 | 0; if (t === 5 && a < .3) DEC.push([px, py, 'cakil', v]); if (t >= 3) continue;
+    if (wet(x, y)) { if (a < (G.hv === 2 ? .3 : .6)) DEC.push([px, py, 'kamis', v]); } else if (t === 2) { if (a < .07) DEC.push([px, py, 'cakil', v]); } else if (n2(x, y) > .55 ? a < .34 : a < .07) DEC.push([px, py, a < .02 ? 'cali' : 'ot', v]); else if (a > .994) DEC.push([px, py, dr() < .5 ? 'kutuk' : 'kafatasi', 0]);
   }
   waterP = new Path2D(); for (const [x, y] of waterT) { let ok = true; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (inb(x + i, y + j) && G.ter[ix(x + i, y + j)] !== 3) ok = false; if (!ok) continue; const [a, b] = iso(x, y); waterP.moveTo(a, b - .5); waterP.lineTo(a + TW + .5, b + TH); waterP.lineTo(a, b + 2 * TH + .5); waterP.lineTo(a - TW - .5, b + TH); waterP.closePath(); }
   miniC = mk(400, 200); const mx = miniC.getContext('2d'); mx.imageSmoothingQuality = 'high'; mx.drawImage(ground, 0, 0, 400, 200); warpGround();
@@ -359,6 +358,10 @@ function draw(ui) {
   if (QL > 1 && !far && waterP) { if (!wavP) wavP = c.createPattern(waveTile(), 'repeat'); for (const [k, vx, vy, a] of [[1, 9, 3, .5], [1.7, -6, 4, .32]]) { const m = new DOMMatrix([k / 2, 0, 0, k / 4, calm ? 0 : t * vx, calm ? 0 : t * vy]); wavP.setTransform(m); c.globalAlpha = a; c.fillStyle = wavP; c.fill(waterP); } c.globalAlpha = 1; }
   if (QL > 1 && z * DPR > 1.2) { if (!graP) graP = c.createPattern(grainTile(), 'repeat'); graP.setTransform(new DOMMatrix([1 / 3, 0, 0, 1 / 3, 0, 0])); c.fillStyle = graP; c.beginPath(); c.moveTo(0, 0); c.lineTo(N * TW, N * TH); c.lineTo(0, 2 * N * TH); c.lineTo(-N * TW, N * TH); c.fill(); }
   for (const [x, y] of waterT) { if ((x * 3 + y * 5) % 3) continue; const [a, b] = iso(x + .5, y + .5); if (on(a, b)) { const s = calm ? 0 : Math.sin(t * 1.3 + x + y * 2); line(c, `rgba(214,240,228,${.18 + s * .12})`, 1.4, a - 9 + s * 4, b, a + 7 + s * 4, b); const g = calm ? 0 : Math.sin(t * 2.1 + x * 5 + y * 3); if (g > .75) ell(c, `rgba(255,252,226,${(g - .75) * 3})`, a + (x * 7 % 13) - 6, b + 5, 2.4, .9); } }
+  if (!far) for (const { yol, w } of DERE) {   // akan su: aşağı kayan ışık çizgileri
+    c.lineCap = 'round'; for (const [k, l, g, h, a] of [[.42, 9, 25, 20, .34], [.16, 4, 31, 31, .5]]) { c.setLineDash([l, g]); c.lineDashOffset = calm ? 0 : -t * h; c.lineWidth = w * 9 * k; c.strokeStyle = `rgba(226,246,240,${a})`; c.stroke(yol); }
+    c.setLineDash([]);
+  }
   if (QL) drawDirt(c, on);
   const L = [];
   for (let i = 0; i < N * N; i++) { const n = G.node[i]; if (!n || !G.exp[i]) continue; const x = i % N, y = i / N | 0, [a, b] = iso(x + .5, y + .5); if (on(a, b)) L.push([x + y + 1, 0, n, a, b, i]); }
