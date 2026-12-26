@@ -129,6 +129,12 @@ function applyMods() {
 const dif = () => DIFS[G.dif === undefined ? 1 : G.dif];
 const diff = () => (1 + .35 * G.run + .12 * G.campLv) * dif().hp;
 const season = () => SEAS[(dayN() - 1) % 4];
+// günün havası: tohum ve gün belirler, yalnız görüntü. [tür, güç 0-1]; ilkbahar yağmur, yaz toz, sonbahar sis, kış tipi
+function weather() {
+  const d = dayN(), r = rng(G.seed + d * 7919), s = (d - 1) % 4, a = r(), t = tod(), t0 = s === 2 ? 0 : .12 + r() * .25, t1 = t0 + (s === 2 ? .3 : .22 + r() * .2);
+  if ((d === 1 ? 0 : a) > [.85, .5, .8, .8][s] || (d === 1 && G.run === 0) || t < t0 || t > t1) return [s, 0];
+  return [s, Math.min(1, (t - t0) / .04, (t1 - t) / .06)];
+}
 // ---- keşif ----
 function addFind() {
   const open = G.finds.map(f => f.k), ks = Object.keys(FINDS).filter(k => !open.includes(k)); if (!ks.length) return;
@@ -425,7 +431,7 @@ function tickUnit(u, dt) {
   switch (u.st) {
     case 'idle': {
       if (u.team === 0) { if (d.mil && slow) { const t = acquire(u, 7.5); if (t) { oAttack(u, t); u.man = 0; u.home = [u.x, u.y]; } else if (u.home && Math.hypot(u.home[0] - u.x, u.home[1] - u.y) > 2) { const h = u.home; oMove([u], ...h); u.home = null; } } }
-      else if (u.team === 1) { if (slow) { const t = acquire(u, u.guard ? 6 : 9); if (t) { oAttack(u, t); u.man = 0; } else if (!u.guard) { const hs = G.blds.filter(b => b.team === 0); if (hs.length) { u.stuck = (u.stuck || 0) + 1; oAttack(u, u.stuck > 1 ? hs.reduce((a, b) => dist(u, a) < dist(u, b) ? a : b) : hs[0]); u.man = 0; } } } }
+      else if (u.team === 1) { if (slow) { const t = acquire(u, u.guard ? 6 : 9); if (t) { oAttack(u, t); u.man = 0; } else if (!u.guard) { const hs = G.blds.filter(b => b.team === 0); if (hs.length) { u.stuck = (u.stuck || 0) + 1; const w = u.stuck < 2 && AIM[u.aim] ? hs.filter(b => AIM[u.aim].includes(b.k)) : [], near = (a, b) => dist(u, a) < dist(u, b) ? a : b; oAttack(u, w.length ? w.reduce(near) : u.stuck > 1 ? hs.reduce((a, b) => dist(u, a) < dist(u, b) ? a : b) : hs[0]); u.man = 0; } } } }
       else if (u.k === 'kurt') { if (slow) { if (dark() < .4) { const a = Math.atan2(u.y - HY, u.x - HX); oMove([u], clamp(u.x + Math.cos(a) * 12, .5, N - .6), clamp(u.y + Math.sin(a) * 12, .5, N - .6)); u.gone = 1; } else { const t = acquire(u, 16); if (t) { oAttack(u, t); u.man = 0; } else if (Math.random() < .3) { const a = rnd(6.28); oMove([u], clamp(u.x + Math.cos(a) * 5, 1, N - 1), clamp(u.y + Math.sin(a) * 5, 1, N - 1)); } } } }
       else if (Math.random() < dt * .12) { const a = rnd(6.28), x = clamp(u.x + Math.cos(a) * 2.5, 1, N - 1), y = clamp(u.y + Math.sin(a) * 2.5, 1, N - 1); if (!G.blk[ix(x | 0, y | 0)] && budget > 4) { budget--; oMove([u], x, y); } }
       break;
@@ -442,7 +448,7 @@ function tickUnit(u, dt) {
       const o = reach(u, r, g.b ? .3 : .8);
       if (o === -1) { u.bad++; if (u.bad > 4) stop(u); else nextGather(u); break; }
       if (o) {
-        u.act = 1; let v = .95 * dt * M[u.cr] * (G.buff > 0 ? 2 : 1);
+        u.act = 1; let v = .95 * dt * M[u.cr] * (G.buff > 0 ? 2 : 1) * (G.hung ? .7 : 1);
         if (n && (n.t === 'bush' || n.t === 'wheat')) v *= season().plant;
         if (b) { b.wk = (b.wk || 0) + 1; v *= season().farm * M.farm * (b.wk0 > 3 ? 3 / b.wk0 : 1); } else { v = Math.min(v, n.a); n.a -= v; if (n.a <= 0) { G.node[g.n] = null; setBlk(g.n); emit('node', g.n); } }
         u.ca = (u.ca || 0) + v; u.f = (r[0] + r[2]) / 2 - u.x - ((r[1] + r[3]) / 2 - u.y) >= 0 ? 1 : -1;
@@ -481,7 +487,7 @@ function tickUnit(u, dt) {
         u.path = null; u.act = 2; const r = rectOf(t); u.f = (r[0] + r[2]) / 2 - u.x - ((r[1] + r[3]) / 2 - u.y) >= 0 ? 1 : -1;
         if (u.cd <= 0) {
           u.cd = d.cd / (u.team === 0 ? M.rate : 1); u.sw = G.t; if (rg > 2) emit('fx', { t: 'arrow', x: u.x, y: u.y, tx: (r[0] + r[2]) / 2, ty: (r[1] + r[3]) / 2 }); else emit('hit', u);
-          let a = d.atk * (u.team === 0 ? M.atk : u.team === 1 ? .85 + .15 * diff() + .04 * G.raidN : 1) * (prey ? 2.6 : 1) * (t.b && d.r > 2 ? .4 : 1); hurt(t, a, u);
+          let a = d.atk * (u.team === 0 ? M.atk : u.team === 1 ? .85 + .15 * diff() + .04 * G.raidN : 1) * (prey ? 2.6 : 1) * (t.b && d.bm || 1) * (t.b && d.r > 2 ? .4 : 1); if (u.team === 1 && t.k === 'ambar') loot(); hurt(t, a, u);
         }
       } else {
         u.rp = (u.rp || 0) - dt;
@@ -538,11 +544,35 @@ function reveal() {
   for (const u of G.units) if (u.team === 0) eye(u.x, u.y, (u.k === 'kopek' ? 9 : 7) * k);
   for (const b of G.blds) if (b.team === 0) eye(b.x + b.s / 2, b.y + b.s / 2, b.k === 'ocak' ? 9 : b.prog >= 1 ? B[b.k].vis : Math.min(4, B[b.k].vis));
 }
+// akıncıların öncelikli hedefleri
+const AIM = { yagma: ['ambar', 'tarla', 'agil', 'kulube'], yik: ['duvar', 'kapi', 'kule', 'avkampi'] };
+// akının geleceği yönler: ilki kamp, sonrakiler haritanın başka kıyıları
+function fronts() {
+  const L = G.raidN + 1, n = Math.min(dif().fr, 1 + (L > 2) + (L > 6)), o = [[G.camp[0] + 1, G.camp[1] + 1]], ang = p => Math.atan2(p[1] - HY, p[0] - HX);
+  for (let i = 0; i < 200 && o.length < n; i++) {
+    const a = rnd(6.283), d = rnd(23, 30), x = Math.round(HX + Math.cos(a) * d), y = Math.round(HY + Math.sin(a) * d), c = ix(x, y);
+    if (!inb(x, y) || !RC[c] || G.vis[c] || o.some(p => { const e = Math.abs(ang(p) - a) % 6.283; return Math.min(e, 6.283 - e) < 1.2; })) continue;
+    o.push([x, y]);
+  }
+  return o;
+}
 function raid() {
-  G.raidN++; G.st.raids++; const L = G.raidN, n = Math.min(40, Math.max(1, Math.round((1.4 + L * .85 * (.8 + .2 * diff())) * dif().size))), [cx, cy] = G.camp;
-  for (let i = 0; i < n; i++) { const u = addUnit(i % 3 === 2 && L > 1 ? 'rokcu' : 'rmizrak', cx + rnd(-1, 3), cy + rnd(-1, 3), 1); u.st = 'idle'; }
-  if (L % 5 === 0) addUnit('reis', cx + 1, cy + 1, 1);
-  emit('raid', n);
+  G.raidN++; G.st.raids++; const L = G.raidN, n = Math.min(48, Math.max(1, Math.round((1.4 + L * .85 * (.8 + .2 * diff())) * dif().size)));
+  const fr = (G.fr && G.fr.length ? G.fr : [[G.camp[0] + 1, G.camp[1] + 1]]).slice(0, Math.max(1, n >> 1)); G.fr = fr; G.frE = G.t + 45;
+  for (let i = 0; i < n; i++) {
+    const [cx, cy] = fr[i % fr.length], j = i / fr.length | 0, wreck = L > 3 && dif().fr > 1 && i % 6 === 4;
+    let x = cx + rnd(-1.5, 1.5), y = cy + rnd(-1.5, 1.5); if (!inb(x | 0, y | 0) || !pass(ix(x | 0, y | 0), 1)) { x = cx + .5; y = cy + .5; }
+    const u = addUnit(wreck ? 'ryikici' : j % 3 === 2 && L > 1 ? 'rokcu' : 'rmizrak', x, y, 1); if (wreck) u.aim = 'yik'; else if (L > 1 && dif().fr > 1 && i % 4 === 1) u.aim = 'yagma';
+  }
+  if (L % 5 === 0) addUnit('reis', fr[0][0], fr[0][1], 1);
+  emit('raid', { n, fr });
+}
+function loot() { for (const r of ['food', 'wood']) G.res[r] = Math.max(0, G.res[r] - 3); if (!(G.lootT > G.t)) { G.lootT = G.t + 40; emit('loot'); } }
+// saniyede bir: kışın klan stoktan yer, geceleri ışığın dışındakiler üşür (öldürmez)
+function winter1() {
+  const d = dif(); G.hung = 0; if (!d.cold || !G.lit || season().n !== 'kış') return;
+  G.res.food = Math.max(0, G.res.food - pop() * d.eat); if (G.res.food <= 0) { G.hung = 1; if (!(G.hungT > G.t)) { G.hungT = G.t + 60; emit('hung'); } }
+  if (dark() > .5) for (const u of G.units) if (u.team === 0 && u.hp > maxHp(u) * .35 && !inLight(u.x, u.y)) u.hp -= d.cold;
 }
 function autoJob(u) {
   const w = { food: 1, wood: G.age < 1 ? .9 : 1.1, flint: G.age < 1 ? 1.8 : 3.2, stone: G.age < 2 ? 99 : 1.2 };
@@ -624,7 +654,7 @@ function tick(dt) {
   if (G.nt && !wasDark) { const n = Math.min(9, 1 + (dayN() >> 1) + G.run + (season().n === 'kış' ? 2 : 0)); for (let i = 0; i < n; i++) addUnit('kurt', ...edgePos(14), 2); emit('night'); }
   if (!G.nt && wasDark) { emit('day', dayN()); if (G.finds.length < 3) addFind(); if (G.units.filter(u => u.team === 2).length < 22) spawnHerd(), spawnHerd(); }
   if (G.campT > 0) { G.campT -= dt; if (G.campT <= 0) { placeCamp(); G.raidT = 200; emit('camp', 0); } }
-  else if (G.age >= 1) { const o = G.raidT; G.raidT -= dt; if (o > 30 && G.raidT <= 30) emit('raidsoon'); if (G.raidT <= 0) { raid(); G.raidT = Math.max(150, 270 - G.raidN * 4) * dif().gap; } }
+  else if (G.age >= 1) { const o = G.raidT; G.raidT -= dt; if (o > 30 && G.raidT <= 30) { G.fr = fronts(); emit('raidsoon', G.fr); } if (G.raidT <= 0) { raid(); G.raidT = Math.max(150, 270 - G.raidN * 4) * dif().gap; } }
   if (tickN % 120 === 0) grow();
   if (tickN % 10 === 0) checkFinds();
   if (tickN % 50 === 0) checkAch();
@@ -636,6 +666,7 @@ function tick(dt) {
       if (G.res[lo] < 80 && G.res[hi] > 400) { const u = G.units.find(u => u.k === 'insan' && u.st === 'gather' && u.cr === hi && !(u.g && u.g.b)); if (u) { const c = nearNode(HX, HY, n => NODE[n.t].r === lo, 30); if (c >= 0) oGather(u, { n: c }); } }
     }
     if (!cntU('insan') && G.res.food < 50) { G.lone = (G.lone || 0) + 1; if (G.lone > 25) { G.lone = 0; addUnit('insan', HX + .5, HY + 2.6, 0); emit('say', 'Yalnız bir gezgin ocağının başına oturdu.'); } }
+    winter1();
     const q = quest(), [a, b] = q.p(); if (a >= b) { for (const r in q.r) gain(r, q.r[r], false); if (G.q < Q.length) G.q++; else G.gq = null; emit('quest', q); }
   }
   G.evT -= dt; if (G.evT <= 0) { G.evT = rnd(130, 210); const ks = Object.keys(EV).filter(k => k !== G.lastEv && EV[k].w()); const k = pick(ks); if (k) { G.lastEv = k; emit('event', k); } }
@@ -690,6 +721,7 @@ function checkSave(str) {
   for (const k of [...o.tot, ...(o.pend || [])]) if (!has(TOT, k)) bad();
   for (const [t, m] of [[o.tech, T], [o.perks, PERKS], [o.ach || {}, ACH]]) for (const k in t) if (!has(m, k) || !num(t[k], 0, 1e5)) bad();
   for (const f of o.finds || []) if (!has(FINDS, f.k) || !int(f.x, 0, N - 1) || !int(f.y, 0, N - 1)) bad();
+  if (o.fr !== undefined && (!list(o.fr, 3) || o.fr.some(p => !list(p, 2) || p.length !== 2 || !num(p[0], 0, N - 1) || !num(p[1], 0, N - 1)))) bad();
   if (o.dif !== undefined && !int(o.dif, 0, DIFS.length - 1)) bad();
   if (o.gq && (!['got', 'day', 'kill', 'pil', 'pop'].includes(o.gq.t) || !num(o.gq.n, 0, 1e9) || (o.gq.t === 'got' && (!RES.includes(o.gq.r) || !num(o.gq.s, 0, 1e12))))) bad();
   return o;

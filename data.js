@@ -24,6 +24,7 @@ const U = {
   rmizrak: { n: 'Rakip mızraklı', hp: 55, atk: 6, r: 1, cd: 1.2, sp: 1.6, mil: 1 },
   rokcu: { n: 'Rakip okçu', hp: 38, atk: 5, r: 4.8, cd: 1.6, sp: 1.6, mil: 1 },
   reis: { n: 'Rakip reis', hp: 260, atk: 16, r: 1.1, cd: 1.3, sp: 1.45, mil: 1 },
+  ryikici: { n: 'Rakip yıkıcı', hp: 95, atk: 8, r: 1, cd: 1.5, sp: 1.35, mil: 1, bm: 2.6 },
   kurt: { n: 'Kurt', hp: 32, atk: 5, r: .9, cd: 1.1, sp: 2.2 },
   ceylan: { n: 'Ceylan', hp: 18, atk: 0, r: 1, cd: 1, sp: 2.5, meat: 130 },
   okuz: { n: 'Yaban öküzü', hp: 110, atk: 8, r: 1, cd: 1.5, sp: 1.5, meat: 380 },
@@ -135,13 +136,13 @@ const SEAS = [
   { n: 'ilkbahar', d: 'Yemiş ve buğday iki kat hızlı yenilenir.', plant: 1, farm: 1, grow: 2 },
   { n: 'yaz', d: 'Tarlalar %25 fazla verir.', plant: 1, farm: 1.25, grow: 1 },
   { n: 'sonbahar', d: 'Yabani yiyecek toplama %25 hızlı. Kışa hazırlan.', plant: 1.25, farm: 1.1, grow: .6 },
-  { n: 'kış', d: 'Yabani yiyecek ve tarla yarı verir, ocak iki kat odun yakar, kurtlar çoğalır.', plant: .55, farm: .5, grow: .2 },
+  { n: 'kış', d: 'Yabani yiyecek ve tarla yarı verir, ocak iki kat odun yakar. Klan stoktan yer, geceleri ışığın dışı dondurur.', plant: .55, farm: .5, grow: .2 },
 ];
 
 const DIFS = [
-  { n: 'Sakin', d: 'Küçük ve seyrek akınlar', size: .55, hp: .85, gap: 1.4 },
-  { n: 'Dengeli', d: 'Tasarlanan deneyim', size: 1, hp: 1, gap: 1 },
-  { n: 'Çetin', d: 'Kalabalık ve güçlü akınlar', size: 1.45, hp: 1.15, gap: .85 },
+  { n: 'Sakin', d: 'Küçük ve seyrek akınlar', size: .55, hp: .85, gap: 1.4, fr: 1 },
+  { n: 'Dengeli', d: 'Birkaç yönden akın, sert kış', size: 1.2, hp: 1.05, gap: .95, fr: 2, cold: .5, eat: .025 },
+  { n: 'Çetin', d: 'Üç yönden kalabalık akın, acımasız kış', size: 1.65, hp: 1.2, gap: .8, fr: 3, cold: .9, eat: .045 },
 ];
 
 // Haritada keşfedilecek yerler
@@ -174,5 +175,5 @@ const ACH = {
 };
 
 // Sürüm: index.html içindeki ?v= değerleriyle aynı olmalı
-const VER = '0.9.3-beta';
+const VER = '0.10.0-beta';
 const REPO = 'https://github.com/cinnetcrash/gobektepe-tarihsel-strateji-oyunu';

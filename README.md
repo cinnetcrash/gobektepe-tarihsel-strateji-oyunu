@@ -70,13 +70,15 @@ Klavye kısayolları:
 
 ## Mevsimler ve keşif
 
-Her oyun günü bir mevsimdir ve her dördüncü gün kış gelir. Kışın yabani yiyecek ve tarla yarı verir, ocak iki kat odun yakar, kurtlar çoğalır. Sonbaharda stok yapmak gerekir.
+Her oyun günü bir mevsimdir ve her dördüncü gün kış gelir. Kışın yabani yiyecek ve tarla yarı verir, ocak iki kat odun yakar, kurtlar çoğalır. Sakin dışındaki zorluklarda klan kışın stoktan yer; geceleri ışığın dışında kalanlar üşür ve can kaybeder, ama bundan ölmez. Sonbaharda stok yapmak gerekir.
+
+Yağmur, toz, sis ve tipi yalnız görüntüdür.
 
 Haritanın karanlık bölgelerinde mağara, ata mezarı, şifalı pınar, obsidyen ocağı, terk edilmiş kamp ve kaya resmi saklıdır. Yanına birini gönderince ödülünü alırsın.
 
 ## Zorluk ve başarılar
 
-Sakin, Dengeli ve Çetin olmak üzere üç zorluk var; oyun sırasında menüden değiştirebilirsin. 15 başarının her biri miras puanı verir. Başarılar göçte ve yenilgide kaybolmaz.
+Sakin, Dengeli ve Çetin olmak üzere üç zorluk var; oyun sırasında menüden değiştirebilirsin. Sakin'de akınlar tek yönden gelir. Dengeli'de üçüncü akından sonra iki, Çetin'de yedinciden sonra üç yöne kadar çıkar. Yağmacılar ambara ve tarlaya, dördüncü akından sonra katılan yıkıcılar sura ve kuleye saldırır. 15 başarının her biri miras puanı verir. Başarılar göçte ve yenilgide kaybolmaz.
 
 ## Yerleşimler
 
@@ -91,6 +93,8 @@ Başka cihaza geçmek için Menü → Oyun → Kayıt kodu ile kodu kopyala, öb
 ## Tarih ve kurgu
 
 Oyun gerçek yerlerden ve buluntulardan esinleniyor, ama bir belgesel değil. İnsanlar ateşi Göbeklitepe'den yüz binlerce yıl önce denetim altına almıştı. Tapınağın bilerek gömüldüğü görüşü de tartışmalı. Oyun menüsündeki "Taşların hikâyesi" bölümü gerçekle kurguyu ayırır.
+
+Sıradaki adımlar: [yol haritası](docs/yol-haritasi.md).
 
 ## Dosyalar
 
