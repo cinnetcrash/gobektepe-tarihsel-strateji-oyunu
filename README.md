@@ -90,6 +90,12 @@ Sakin, Dengeli ve Çetin olmak üzere üç zorluk var; oyun sırasında menüden
 
 Yoldaki insanlar dönene kadar vadide yoktur. Göç edince dünya ve dostluklar seninle kalır.
 
+### Gerçek komşular
+
+Sunucu kurulduysa Dünya ekranında "Katıl" düğmesi çıkar. Herkes kendi vadisinde oynar; dört komşu vadiye başka oyuncular yerleşir. Onlara kervan yollayabilir, ittifak kurabilir ya da akın yapabilirsin. Üyelik gerekmez. Yokken gelen akın köyünü yıkmaz, malının en çok %15'ini alır ve seni 8 saat koruma altına sokar. Yeni klanlar ilk 24 saat korunur.
+
+Oyunu bir adreste açmak ve sunucuyu kurmak için: [docs/cevrimici-kurulum.md](docs/cevrimici-kurulum.md)
+
 ## Yerleşimler
 
 Göbeklitepe, Karahantepe, Sayburç, Nevali Çori, Çayönü, Aşıklı Höyük ve Çatalhöyük. Her birinin su, orman, taş ve av dengesi farklıdır. Harita her yeni oyunda baştan üretilir.
@@ -113,6 +119,8 @@ Sıradaki adımlar: [yol haritası](docs/yol-haritasi.md).
 | `index.html` | Sayfa ve stiller |
 | `data.js` | Çağlar, birimler, yapılar, araştırmalar, yerleşimler, mevsimler, başarılar |
 | `dunya.js` | Dünya haritasının kuralları: komşu klanlar, kervan, akın, ittifak |
+| `cevrimici.js`, `sunucu.js` | Gerçek oyuncularla bağlantı ve sunucu adresi |
+| `sunucu/kur.sql` | Sunucunun tabloları ve kuralları |
 | `sim.js` | Oyun kuralları, harita üretimi, yol bulma, kayıt |
 | `render.js` | Vadinin bütün çizimleri |
 | `harita.js` | Dünya haritasının çizimi |

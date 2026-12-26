@@ -54,10 +54,10 @@ function dunyaCiz(cv, sec, t = 0) {
   c.globalAlpha = .8; for (const [s, x, y, a] of [['Akdeniz', 330, 460, 0], ['Toroslar', 226, 300, 0], ['Fırat', 536, 262, -1.45], ['Dicle', 944, 268, .95]]) { c.save(); c.translate(x, y); c.rotate(a); c.font = 'italic 500 16px "Alegreya Sans",sans-serif'; c.fillStyle = '#fff4d4'; c.strokeStyle = 'rgba(40,30,20,.5)'; c.lineWidth = 3; c.strokeText(s, 0, 0); c.fillText(s, 0, 0); c.restore(); } c.globalAlpha = 1;
   VADI.forEach((v, i) => {
     if (!bil(i)) { ell(c, 'rgba(253,240,216,.2)', v.x, v.y, 13, 13); yaz('?', v.x, v.y + 7, '#e9cfa4', 800, 20); return; }
-    const o = G.w.c[i], renk = i === G.site ? '#ff8a2b' : o.al ? '#ffd25e' : o.r >= 40 ? '#9ed06a' : o.r > -40 ? '#f3e2bd' : '#ff5a3a';
+    const o = G.w.c[i], renk = i === G.site ? '#ff8a2b' : oyuncu(i) ? (cevDost(oyuncu(i)) ? '#ffd25e' : '#7fd0ff') : o.al ? '#ffd25e' : o.r >= 40 ? '#9ed06a' : o.r > -40 ? '#f3e2bd' : '#ff5a3a';
     c.beginPath(); c.ellipse(v.x, v.y + 1, 25, 11.5, 0, 0, 7); c.strokeStyle = 'rgba(44,18,12,.6)'; c.lineWidth = i === sec ? 7 : 5; c.stroke(); c.strokeStyle = renk; c.lineWidth = i === sec ? 4.5 : 2.6; c.stroke();
     dKoy(c, v.x, v.y, i, i === G.site); if (i === G.site) { c.save(); c.translate(v.x, v.y + 2); flame(c, 0, 0, .62, t + 1); c.restore(); }
-    yaz(vadi(i).n, v.x, v.y + 29, i === G.site ? '#ffd9a0' : '#fff6e0', 800);
+    yaz(klanAdi(i), v.x, v.y + 29, i === G.site ? '#ffd9a0' : oyuncu(i) ? '#bfe8ff' : '#fff6e0', 800);
   });
   for (const e of G.w.e) {        // yoldakiler
     let p = clamp((G.t - e.t0) / Math.max(1, e.t1 - e.t0), 0, 1); if (e.d || e.k === 'dus') p = 1 - p; const [x, y] = yolda(ev, VADI[e.v], p), sol = (VADI[e.v].x > ev.x) === !(e.d || e.k === 'dus') ? 1 : -1, n = Math.min(4, e.u.length || e.a);
