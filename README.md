@@ -78,6 +78,23 @@ Atlılar hızlıdır ama evlere giremez, mızraklılar da onlara %60 daha sert v
 
 Ölen insanlar beş saniye yerde kalır, sonra solup kaybolur.
 
+Evler de çağla gelişir: saz kulübe, taş temelli ev, kerpiç ev, iki katlı ev ve taş konak. Her basamak daha çok kişi barındırır ve klanı mutlu eder.
+
+## Kiler, su ve mutluluk
+
+Odun, taş, çakmaktaşı ve silahlar stok alanında, yiyecek ve içki ambarda durur; ocak hepsini kabul eder. Yığınlar stokla birlikte büyür. Üstteki yüze dokununca kiler açılır.
+
+| Yapı | Yaptığı iş |
+|---|---|
+| Silah ustası | Odun ve çakmaktaşından mızrak ve ok. Mızraklı için mızrak, okçu için ok gerekir; atılan her ok stoktan düşer, ok bitince okçular taş atar |
+| Değirmen | Tahıldan un |
+| Fırın | Undan ekmek |
+| Elma bahçesi | Elma |
+| Şıra evi | Elmadan şarap |
+| Ateş yeri | Ocaktan uzakta ışık; gece odun yakar |
+
+Klan sürekli yer ve içer. Sofrada ne kadar çok çeşit varsa klan o kadar mutlu olur; açlık, susuzluk, kalabalık ve ölümler mutluluğu düşürür. Mutlu klan daha hızlı toplar ve üretir. Suyu dereden işçiler taşır; deredeki balık sürülerinden balık tutulur.
+
 ## Mevsimler ve keşif
 
 Her oyun günü bir mevsimdir ve her dördüncü gün kış gelir. Kışın yabani yiyecek ve tarla yarı verir, ocak iki kat odun yakar, kurtlar çoğalır. Sakin dışındaki zorluklarda klan kışın stoktan yer; geceleri ışığın dışında kalanlar üşür ve can kaybeder, ama bundan ölmez. Sonbaharda stok yapmak gerekir.
@@ -135,12 +152,15 @@ Sıradaki adımlar: [yol haritası](docs/yol-haritasi.md).
 | `dunya.js` | Dünya haritasının kuralları: komşu klanlar, kervan, akın, ittifak |
 | `cevrimici.js`, `sunucu.js` | Gerçek oyuncularla bağlantı ve sunucu adresi |
 | `sunucu/kur.sql` | Sunucunun tabloları ve kuralları |
+| `uretim.js` | Kiler, su, atölyeler, sofra ve mutluluk |
 | `sim.js` | Oyun kuralları, harita üretimi, yol bulma, kayıt |
 | `render.js` | Vadinin bütün çizimleri |
+| `yapi.js` | Ev kademeleri, stok alanı, atölyeler ve ateş çatısı çizimleri |
 | `harita.js` | Dünya haritasının çizimi |
 | `muzik/` | Üç müzik parçası ve [kaynakları](muzik/KAYNAK.md) |
-| `ui.js` | Kontroller, paneller, ses |
+| `ses.js`, `ses/` | Ses kayıtlarını çalan kod, kayıtlar ve [kaynakları](ses/KAYNAK.md) |
+| `ui.js` | Kontroller ve paneller |
 
 Sürüm numarası `data.js` içindeki `VER` değeridir. Değiştirince `index.html` içindeki `?v=` değerlerini de aynı yap; tarayıcılar böylece yeni dosyaları alır.
 
-Oyun saf JavaScript ve Canvas ile yazıldı; görseller ve sesler kodla üretilir. Dışarıdan yalnızca Google Fonts yazı tipleri yüklenir.
+Oyun saf JavaScript ve Canvas ile yazıldı; görseller kodla üretilir. Dışarıdan yalnızca Google Fonts yazı tipleri yüklenir.
