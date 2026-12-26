@@ -66,7 +66,17 @@ Klavye kısayolları:
 | Dikilitaş çağı | Tapınak çemberi, atölye, okçu, şaman, köpek | 8 kişi |
 | Tarım çağı | Siyez tarlası ve ağıl | 3 dikilitaş |
 | Çömlek çağı | Taş sur, kapı, gözcü kulesi | 5 dikilitaş |
-| Bakır çağı | Bakır savaşçı ve sınırsız araştırmalar | 7 dikilitaş |
+| Bakır çağı | Bakır savaşçı, kerpiç sur ve kule, sınırsız araştırmalar | 7 dikilitaş |
+| Tunç çağı | Ahır, at evcilleştirme, atlı mızraklı, mazgallı sur | 8 dikilitaş |
+| Demir çağı | Demir savaşçı, atlı okçu, pul zırh, kesme taş sur | 9 dikilitaş |
+| Kale çağı | Zırhlı atlı, kale suru, iki hedefi birden oklayan kale burcu | 10 dikilitaş |
+| Altın çağ 1, 2, 3… | Her basamakta toplama, saldırı ve can +%5, yapılar +%10 | Yalnız kaynak, sınırsız |
+
+Sur, kapı ve gözcü kuleleri çağ atladıkça kendiliğinden gelişir: görünüşleri değişir, canları artar; kuleler daha uzağa ve daha sert atar.
+
+Atlılar hızlıdır ama evlere giremez, mızraklılar da onlara %60 daha sert vurur. Tunç çağından sonra akınlara rakip atlılar da katılır (Sakin zorlukta katılmaz).
+
+Ölen insanlar beş saniye yerde kalır, sonra solup kaybolur.
 
 ## Mevsimler ve keşif
 
@@ -80,7 +90,7 @@ Haritanın karanlık bölgelerinde mağara, ata mezarı, şifalı pınar, obsidy
 
 ## Zorluk ve başarılar
 
-Sakin, Dengeli ve Çetin olmak üzere üç zorluk var; oyun sırasında menüden değiştirebilirsin. Sakin'de akınlar tek yönden gelir. Dengeli'de üçüncü akından sonra iki, Çetin'de yedinciden sonra üç yöne kadar çıkar. Yağmacılar ambara ve tarlaya, dördüncü akından sonra katılan yıkıcılar sura ve kuleye saldırır. 15 başarının her biri miras puanı verir. Başarılar göçte ve yenilgide kaybolmaz.
+Sakin, Dengeli ve Çetin olmak üzere üç zorluk var; oyun sırasında menüden değiştirebilirsin. Sakin'de akınlar tek yönden gelir. Dengeli'de üçüncü akından sonra iki, Çetin'de yedinciden sonra üç yöne kadar çıkar. Yağmacılar ambara ve tarlaya, dördüncü akından sonra katılan yıkıcılar sura ve kuleye saldırır. 21 başarının her biri miras puanı verir. Başarılar göçte ve yenilgide kaybolmaz.
 
 ## Dünya haritası
 

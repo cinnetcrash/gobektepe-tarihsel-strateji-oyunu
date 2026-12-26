@@ -13,10 +13,11 @@ Aynı haritada canlı savaş seçilmedi: oyun motoru tek oyuncuya göre yazıld�
 2. **0.11 büyük dünya (bitti).** Göbeklitepe'den Çatalhöyük'e bölge haritası. Komşu vadilere kervan ve akıncı gönderilir. Komşular önce bilgisayar klanları.
 3. **0.12 gerçek oyuncular (bitti).** Boş vadilere insanlar yerleşir. Oyuncu yokken gelen akın, bıraktığı savunmaya karşı hesaplanır ve kaybı sınırlıdır.
 4. **0.13 arazi ve savunma (bitti).** Belirgin tepeler, yürünebilen dereler. Savaşçılar merkezi kendiliğinden savunur, işçiler saldırıdan kaçar.
-5. **0.14 saldırı işareti ve diziliş (betada).** Saldırı yerini gösteren işaret ve ok. Savaşçılar için küme, saf, kol ve çember.
+5. **0.14 saldırı işareti ve diziliş (bitti).** Saldırı yerini gösteren işaret ve ok. Savaşçılar için küme, saf, kol ve çember.
+6. **0.15 yeni çağlar ve atlar (betada).** Bakırdan sonra Tunç, Demir, Kale ve sınırsız altın çağ. Çağla gelişen sur, kapı ve kule; ahır ve atlılar; ölenler beş saniye yerde kalır.
 
 ## Kurallar
 
 - Eski kayıtlar açılmaya devam eder. Dışarıdan gelen her veri `checkSave` gibi bir denetimden geçer.
-- Yükselti ve hava yalnız görüntüdür; yol bulmayı değiştirmez.
+- Hava yalnız görüntüdür. Yükselti yürüyüşü ve vuruşu etkiler, yol bulmayı değiştirmez.
 - Yavaş cihazlarda süsler kendiliğinden kapanır.

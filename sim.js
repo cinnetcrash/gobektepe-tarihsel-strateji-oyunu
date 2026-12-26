@@ -155,17 +155,23 @@ function findPath(sx, sy, R, team) {
 // ---- kurulum ----
 function applyMods() {
   const t = G.tech, p = G.perks, o = G.tot, n = k => o.filter(x => x === k).length, has = k => t[k] || 0;
-  const all = 1 + .08 * (p.el || 0) + .2 * has('bakir') + .05 * has('usta');
+  const al = 1 + .05 * (G.alt || 0), all = (1 + .08 * (p.el || 0) + .2 * has('bakir') + .2 * has('tuncal') + .05 * has('usta')) * al;
   M = {
     food: all * (1 + .2 * has('pisirme') + .14 * n('boga')), wood: all * (1 + .25 * has('balta') + .14 * n('orumcek')),
     stone: all * (1 + .3 * has('kizak') + .14 * n('koyun')), flint: all * (1 + .3 * n('tilki')),
-    atk: (1 + .08 * (p.uc || 0)) * (1 + .2 * has('uc') + .3 * has('silah') + .05 * has('dans') + .1 * n('akrep')),
-    hp: (1 + .08 * (p.uc || 0)) * (1 + .15 * has('deri') + .05 * has('dans') + .1 * n('domuz')),
+    atk: al * (1 + .08 * (p.uc || 0)) * (1 + .2 * has('uc') + .3 * has('silah') + .25 * has('tunc') + .3 * has('demirci') + .05 * has('dans') + .1 * n('akrep')),
+    hp: al * (1 + .08 * (p.uc || 0)) * (1 + .15 * has('deri') + .25 * has('zirh') + .05 * has('dans') + .1 * n('domuz')),
     speed: 1 + .07 * n('turna'), rate: 1 + .09 * n('leopar'), train: (1 + .08 * (p.kusak || 0)) * (1 + .14 * n('ceylan')), res: 1 + .08 * (p.kusak || 0),
-    faith: (1 + .25 * has('maya')) * (1 + .25 * n('ordek')), carry: 10 + 8 * has('comlek'), farm: 1 + .3 * has('orak'), pen: 1 + .4 * has('suru'),
-    tower: 1 + .35 * n('yilan'), bhp: 1 + .5 * has('kerpic'), vult: 15 * n('akbaba'), pil: (1 - .06 * (p.tas || 0)) * (has('maya') ? .8 : 1),
+    faith: (1 + .25 * has('maya')) * (1 + .25 * n('ordek')), carry: 10 + 8 * has('comlek') + 10 * has('kosum'), nal: 1 + .12 * has('nal'), farm: 1 + .3 * has('orak'), pen: 1 + .4 * has('suru'),
+    tower: 1 + .35 * n('yilan'), bhp: (1 + .5 * has('kerpic')) * (1 + .1 * (G.alt || 0)), harc: 1 + .4 * has('harc'), vult: 15 * n('akbaba'), pil: (1 - .06 * (p.tas || 0)) * (has('maya') ? .8 : 1),
   };
 }
+// sur, kapı ve kulenin çağa bağlı kademesi: 0 Çömlek … 4 Kale
+const kad = () => clamp(G.age - 4, 0, 4);
+const surK = k => B[k].kad ? (1 + .4 * kad()) * M.harc : 1;
+const bAd = k => KAD[k] ? KAD[k][kad()] : B[k].n;
+// en üst can değişince yaralı yapının can oranı korunur
+function oranla(f) { const l = G.blds.filter(b => b.team === 0).map(b => [b, b.hp / maxHp(b)]); f(); for (const [b, q] of l) b.hp = q * maxHp(b); }
 const dif = () => DIFS[G.dif === undefined ? 1 : G.dif];
 const diff = () => (1 + .35 * G.run + .12 * G.campLv) * dif().hp;
 const season = () => SEAS[(dayN() - 1) % 4];
@@ -197,12 +203,12 @@ function checkFinds() {
   }
 }
 function checkAch() { for (const k in ACH) if (!G.ach[k] && ACH[k].t()) { G.ach[k] = 1; G.her += ACH[k].p; emit('ach', k); } }
-const maxHp = u => u.b ? B[u.k].hp * (u.team ? diff() : M.bhp) : U[u.k].hp * (u.team === 0 ? M.hp : u.team === 1 ? .8 + .2 * diff() + .05 * G.raidN : 1);
+const maxHp = u => u.b ? B[u.k].hp * (u.team ? diff() : M.bhp * surK(u.k)) : U[u.k].hp * (u.team === 0 ? M.hp : u.team === 1 ? .8 + .2 * diff() + .05 * G.raidN : 1);
 
 function newGame(site = 0, carry = {}) {
   const seed = (Math.random() * 1e9) | 0;
   G = {
-    v: 1, hv: 2, seed, site, run: carry.run || 0, t: DAY * .07, id: 1, age: 0, lit: false, res: { food: 100, wood: 0, stone: 0, flint: 0, faith: 0 },
+    v: 1, hv: 2, kv: 1, alt: 0, seed, site, run: carry.run || 0, t: DAY * .07, id: 1, age: 0, lit: false, res: { food: 100, wood: 0, stone: 0, flint: 0, faith: 0 },
     units: [], ins: [], blds: [], by: new Map(), occ: new Int32Array(N * N), blk: new Uint8Array(N * N), exp: new Uint8Array(N * N), vis: new Uint8Array(N * N), fords: [],
     tech: {}, tot: [], pend: null, perks: carry.perks || {}, her: carry.her || 0, dif: carry.dif === undefined ? 1 : carry.dif, ach: carry.ach || {}, finds: [], best: carry.best || { day: 0, pil: 0, runs: 0 }, q: carry.run ? 100 : 0, gq: null,
     raidT: 420, raidN: 0, campLv: 0, campT: 0, camp: null, evT: 200, buff: 0, auto: !!carry.auto, wolfN: 0, inc: { food: 0, wood: 0, stone: 0, flint: 0, faith: 0 }, got: { food: 0, wood: 0, stone: 0, flint: 0, faith: 0 },
@@ -245,8 +251,8 @@ function edgePos(min) {
   return [2.5, HY + .5];
 }
 function spawnHerd() {
-  const s = SITES[G.site % SITES.length], [x, y] = edgePos(9), ox = Math.random() < .28, n = ox ? 2 : 3 + (rnd(3) * s.herd | 0);
-  for (let i = 0; i < n; i++) { const px = clamp(x + rnd(-1.5, 1.5), 0, N - 1), py = clamp(y + rnd(-1.5, 1.5), 0, N - 1); if (!G.blk[ix(px | 0, py | 0)]) addUnit(ox ? 'okuz' : 'ceylan', px, py, 2); }
+  const s = SITES[G.site % SITES.length], [x, y] = edgePos(9), ox = Math.random() < .28, n = ox ? 2 : 3 + (rnd(3) * s.herd | 0), yl = !ox && G.age >= 5 && Math.random() < .45;
+  for (let i = 0; i < n; i++) { const px = clamp(x + rnd(-1.5, 1.5), 0, N - 1), py = clamp(y + rnd(-1.5, 1.5), 0, N - 1); if (!G.blk[ix(px | 0, py | 0)]) addUnit(ox ? 'okuz' : yl ? 'yilki' : 'ceylan', px, py, 2); }
 }
 
 // ---- sorgular ----
@@ -261,7 +267,7 @@ const pillars = () => G.tot.length;
 const dayN = () => 1 + Math.floor(G.t / DAY);
 const tod = () => G.t % DAY / DAY;
 const dark = () => { const t = tod(); return t < .06 ? 1 - t / .06 : t < NIGHT0 - .08 ? 0 : t < NIGHT0 ? (t - NIGHT0 + .08) / .08 : 1; };
-const lightR = () => !G.lit ? 0 : G.res.wood > 0 ? 8.5 + G.age * .6 : 4;
+const lightR = () => !G.lit ? 0 : G.res.wood > 0 ? 8.5 + Math.min(G.age, 6) * .6 : 4;
 // yapıların ışığı: ocak yanıyorsa ve yapı bittiyse; odun yoksa kısılır
 const bLight = b => G.lit && b.team === 0 && b.prog >= 1 && B[b.k].lt ? B[b.k].lt * (G.res.wood > 0 ? 1 : .6) : 0;
 const inLight = (x, y) => { if (!G.lit) return false; if (Math.hypot(x - HX - .5, y - HY - .5) < lightR()) return true; for (const b of G.blds) { const r = bLight(b); if (r && Math.hypot(x - b.x - b.s / 2, y - b.y - b.s / 2) < r) return true; } return false; };
@@ -273,8 +279,13 @@ const nodeRect = i => { const x = i % N, y = i / N | 0; return [x, y, x + 1, y +
 const dRect = (u, r) => Math.hypot(Math.max(r[0] - u.x, 0, u.x - r[2]), Math.max(r[1] - u.y, 0, u.y - r[3]));
 const dist = (a, b) => dRect(a, rectOf(b));
 const foes = (a, b) => a.team !== b.team && (a.team === 0 ? b.team === 1 || b.k === 'kurt' || b.mad : a.team === 1 ? b.team === 0 : a.k === 'kurt' && b.team === 0);
+// sıradaki çağ; çağlar bitince altın çağ basamakları
+function sonraki() {
+  if (AGES[G.age + 1]) return AGES[G.age + 1]; const n = G.alt || 0, c = {}; for (const r in ALTIN.c) c[r] = Math.round(ALTIN.c[r] * Math.pow(1.25, n) / 50) * 50;
+  return { ...ALTIN, n: `Altın çağ ${n + 1}`, c };
+}
 function ageBlock() {
-  const a = AGES[G.age + 1]; if (!a) return 'Son çağdasın';
+  const a = sonraki();
   if (a.pop && pop() < a.pop) return `En az ${a.pop} kişi gerekli`;
   if (a.pil && pillars() < a.pil) return `Tapınakta ${a.pil} dikilitaş gerekli (şimdi ${pillars()})`;
   return '';
@@ -330,7 +341,7 @@ function oMove(us, x, y, atk) {
   });
 }
 // diziliş: 0 küme, 1 saf, 2 kol, 3 çember. Yakın dövüşçüler önde ya da dışta, okçular korunaklı yerde durur
-const DIZ = ['Küme', 'Saf', 'Kol', 'Çember'], onde = u => u.k !== 'okcu' && u.k !== 'saman';
+const DIZ = ['Küme', 'Saf', 'Kol', 'Çember'], onde = u => U[u.k].r < 2;
 function dizYer(us, tip, x, y, a) {   // her birimin yeri: [birim, x, y]
   const c = Math.cos(a), s = Math.sin(a), yan = u => (u.x - x) * -s + (u.y - y) * c, A = us.filter(onde), O = us.filter(u => !onde(u)), out = [], S = .85;
   if (tip === 3) {
@@ -379,6 +390,7 @@ const roomIn = b => b.team === 0 && b.prog >= 1 && B[b.k].ev ? B[b.k].ev - insid
 const oEnter = (u, b) => { const g = u.g ? { ...u.g, t: u.gt, r: u.cr } : u.st === 'build' ? u.job : null; yeni(u); u.job = g; u.st = 'enter'; u.tg = b.id; };
 // önce istenen eve, dolarsa en yakın boş yere; giremeyenlerin sayısını döndürür
 function shelter(us, first) {
+  us = us.filter(u => !U[u.k].at);
   let left = 0; us = us.filter(u => u.team === 0 && !(u.st === 'enter' && first && u.tg === first.id)); for (const u of us) if (u.st === 'enter') stop(u);
   for (const u of us) { let b = first && roomIn(first) > 0 ? first : null; if (!b) { let bd = first ? 14 : 1e9; for (const o of G.blds) if (roomIn(o) > 0) { const d = dist(u, o); if (d < bd) { bd = d; b = o; } } } if (b) oEnter(u, b); else left++; }
   return left;
@@ -413,7 +425,7 @@ function enqueue(b, t, k) {
   let c, s;
   if (t === 'u') { c = U[k].c; s = U[k].t; if (pop() >= cap()) return 'Nüfus dolu, kulübe kur'; }
   if (t === 't') { c = techCost(k); s = T[k].t; if (G.blds.some(o => o.q.some(q => q.t === 't' && q.k === k))) return 'Zaten araştırılıyor'; }
-  if (t === 'a') { const w = ageBlock(); if (w) return w; if (b.q.some(q => q.t === 'a')) return 'Zaten sürüyor'; c = AGES[G.age + 1].c; s = AGES[G.age + 1].s; }
+  if (t === 'a') { const w = ageBlock(); if (w) return w; if (b.q.some(q => q.t === 'a')) return 'Zaten sürüyor'; const a = sonraki(); c = a.c; s = a.s; }
   if (t === 'p') { if (pillars() + b.q.filter(q => q.t === 'p').length >= 12) return 'Çember tamam'; c = pilCost(); s = 22 + pillars() * 2; }
   if (!can(c)) return 'Kaynak yetmiyor';
   pay(c); b.q.push({ t, k, l: s, s, c }); return '';
@@ -430,7 +442,7 @@ function light() { if (!can(AGES[1].c)) return false; pay(AGES[1].c); G.lit = tr
 function chooseTotem(k) { G.tot.push(k); G.pend = null; applyMods(); emit('pillar', k); }
 function buyPerk(k) { const c = perkCost(k); if (G.her < c || (G.perks[k] || 0) >= PERKS[k].max) return false; G.her -= c; G.perks[k] = (G.perks[k] || 0) + 1; applyMods(); return true; }
 const canBury = () => G.age >= 3 && pillars() >= 8;
-const herGain = () => pillars() * 2 + G.age * 3 + (dayN() >> 1) + G.st.camps * 4 + (pillars() >= 12 ? 8 : 0);
+const herGain = () => pillars() * 2 + G.age * 3 + (G.alt || 0) * 4 + (dayN() >> 1) + G.st.camps * 4 + (pillars() >= 12 ? 8 : 0);
 function carryOver(mult = 1, next = 1) {
   return { run: G.run + next, perks: G.perks, her: G.her + Math.round(herGain() * mult), auto: G.auto, dif: G.dif, ach: G.ach, w: G.w, best: { day: Math.max(G.best.day, dayN()), pil: Math.max(G.best.pil, pillars()), runs: G.best.runs + next } };
 }
@@ -471,7 +483,7 @@ function hurt(t, d, by) {
   if (t.hp <= 0) return; t.hp -= d; t.hit = G.t;
   if (t.hp <= 0) return kill(t, by);
   if (t.b || !by || by.b) { if (t.team === 0) emit('alarm', t); return; }
-  if (t.k === 'ceylan') { if (t.st !== 'move') { const a = Math.atan2(t.y - by.y, t.x - by.x) + rnd(-.6, .6), x = clamp(t.x + Math.cos(a) * 4, 1, N - 1), y = clamp(t.y + Math.sin(a) * 4, 1, N - 1); oMove([t], x, y); } }
+  if (t.k === 'ceylan' || t.k === 'yilki') { if (t.st !== 'move') { const a = Math.atan2(t.y - by.y, t.x - by.x) + rnd(-.6, .6), x = clamp(t.x + Math.cos(a) * 4, 1, N - 1), y = clamp(t.y + Math.sin(a) * 4, 1, N - 1); oMove([t], x, y); } }
   else if (t.k === 'okuz') { t.mad = 1; if (t.st !== 'attack') oAttack(t, by); }
   else if (oto() && t.k === 'insan' && by.team === 1 && !t.kac && !(t.man && t.st === 'attack')) kac(t, by);
   else if (!t.kac && t.st !== 'attack' && !(t.st === 'move' && t.team === 0)) { const g = t.g, h = t.home || (t.team === 0 && t.st === 'idle' ? [t.x, t.y] : null); oAttack(t, by); t.back = g; t.man = 0; t.home = h; }
@@ -514,7 +526,7 @@ function zemin(u) {
 const tepe = (a, b) => 1 + clamp((hgt(a.x, a.y) - hgt(b.x + (b.s || 0) / 2, b.y + (b.s || 0) / 2)) / 200, -.2, .3);
 function step(u, dt) {     // yolu izle; bitince true
   if (!u.path) return true;
-  let v = (u.vk || U[u.k].sp) * (u.team === 0 ? M.speed : 1) * dt * zemin(u);
+  let v = (u.vk || U[u.k].sp) * (u.team === 0 ? M.speed * (U[u.k].at ? M.nal : 1) : 1) * dt * zemin(u);
   while (u.pi < u.path.length) {
     const [tx, ty] = u.path[u.pi], dx = tx - u.x, dy = ty - u.y, d = Math.hypot(dx, dy), k = d <= v ? 1 : v / d, nx = u.x + dx * k, ny = u.y + dy * k;
     const c = ix(nx | 0, ny | 0), o = ix(u.x | 0, u.y | 0);
@@ -607,7 +619,7 @@ function tickUnit(u, dt) {
         u.path = null; u.act = 2; const r = rectOf(t); u.f = (r[0] + r[2]) / 2 - u.x - ((r[1] + r[3]) / 2 - u.y) >= 0 ? 1 : -1;
         if (u.cd <= 0) {
           u.cd = d.cd / (u.team === 0 ? M.rate : 1); u.sw = G.t; if (rg > 2) emit('fx', { t: 'arrow', x: u.x, y: u.y, tx: (r[0] + r[2]) / 2, ty: (r[1] + r[3]) / 2 }); else emit('hit', u);
-          let a = d.atk * (u.team === 0 ? M.atk : u.team === 1 ? .85 + .15 * diff() + .04 * G.raidN : 1) * (prey ? 2.6 : 1) * (t.b && d.bm || 1) * (t.b && d.r > 2 ? .4 : 1) * tepe(u, t); if (u.team === 1 && t.k === 'ambar') loot(); hurt(t, a, u);
+          let a = d.atk * (u.team === 0 ? M.atk : u.team === 1 ? .85 + .15 * diff() + .04 * G.raidN : 1) * (prey ? 2.6 : 1) * (t.b && d.bm || 1) * (d.kars && !t.b && U[t.k].at ? 1.6 : 1) * (t.b && d.r > 2 ? .4 : 1) * tepe(u, t); if (u.team === 1 && t.k === 'ambar') loot(); hurt(t, a, u);
         }
       } else {
         u.rp = (u.rp || 0) - dt;
@@ -640,9 +652,10 @@ function tickBld(b, dt) {
   let gar = 0; if (d.ev && G.ins.length) for (const u of G.ins) if (u.inb === b.id) { u.hp = Math.min(maxHp(u), u.hp + 1.5 * dt); if (U[u.k].mil) gar++; if (u.k === 'saman') gain('faith', .08 * M.faith * dt); }
   if (b.k === 'kule' || (b.k === 'ocak' && G.lit) || gar) {
     b.cd -= dt; if (b.cd <= 0) {
-      b.cd = b.k === 'kulube' ? 2.4 / gar : (d.cd || 1.6) / (1 + gar * .3); const r = d.r || 5.5, c = { x: b.x + b.s / 2, y: b.y + b.s / 2, team: 0 }; let t = null, bd = r + b.s / 2;
+      b.cd = b.k === 'kulube' ? 2.4 / gar : (d.cd || 1.6) / (1 + gar * .3); const lv = b.k === 'kule' ? kad() : 0, r = (d.r || 5.5) + lv * .5, c = { x: b.x + b.s / 2, y: b.y + b.s / 2, team: 0 }; let t = null, bd = r + b.s / 2;
       for (const o of G.units) if (foes(c, o)) { const e = Math.hypot(o.x - c.x, o.y - c.y); if (e < bd) { bd = e; t = o; } }
-      if (t) { emit('fx', { t: 'arrow', x: c.x, y: c.y, h: b.k === 'kule' ? 60 : 20, tx: t.x, ty: t.y }); hurt(t, (d.atk || 5) * M.tower, b); }
+      const at = o => { emit('fx', { t: 'arrow', x: c.x, y: c.y, h: b.k === 'kule' ? 60 + lv * 7 : 20, tx: o.x, ty: o.y }); hurt(o, (d.atk || 5) * (1 + .35 * lv) * M.tower, b); };
+      if (t) { at(t); if (lv > 3) { const o = G.units.find(o => o !== t && o.hp > 0 && foes(c, o) && Math.hypot(o.x - c.x, o.y - c.y) < r + .5); if (o) at(o); } }
     }
   }
   const q = b.q[0]; if (!q || (q.t === 'p' && G.pend)) return;
@@ -653,8 +666,8 @@ function tickBld(b, dt) {
     const u = addUnit(q.k, x, y, 0); emit('born', u);
     if (b.ra) { const c = ix(b.ra[0] | 0, b.ra[1] | 0), n = G.node[c], f = G.by.get(G.occ[c]); if (u.k === 'insan' && n) oGather(u, { n: c }); else if (u.k === 'insan' && f && f.k === 'tarla' && f.prog >= 1) oGather(u, { b: f.id }); else if (u.k === 'insan' && b.rr) { const z = nearNode(b.ra[0], b.ra[1], n => NODE[n.t].r === b.rr, 10); if (z >= 0) oGather(u, { n: z }); else oMove([u], ...b.ra); } else oMove([u], ...b.ra, 1); }
   }
-  if (q.t === 't') { G.tech[q.k] = (G.tech[q.k] || 0) + 1; applyMods(); emit('tech', q.k); }
-  if (q.t === 'a') { G.age++; emit('age', G.age); }
+  if (q.t === 't') { oranla(() => { G.tech[q.k] = (G.tech[q.k] || 0) + 1; applyMods(); }); emit('tech', q.k); }
+  if (q.t === 'a') { if (AGES[G.age + 1]) { oranla(() => G.age++); emit('age', G.age); if (G.age === 5) spawnHerd(); } else { oranla(() => { G.alt = (G.alt || 0) + 1; applyMods(); }); emit('altin', G.alt); } }
   if (q.t === 'p') { const ks = Object.keys(TOT).filter(k => G.tot.filter(x => x === k).length < 2); G.pend = []; while (G.pend.length < 3) { const k = pick(ks); if (!G.pend.includes(k)) G.pend.push(k); } emit('pend'); }
 }
 function reveal() {
@@ -665,7 +678,7 @@ function reveal() {
   for (const b of G.blds) if (b.team === 0) eye(b.x + b.s / 2, b.y + b.s / 2, b.k === 'ocak' ? 9 : b.prog >= 1 ? B[b.k].vis : Math.min(4, B[b.k].vis));
 }
 // akıncıların öncelikli hedefleri
-const AIM = { yagma: ['ambar', 'tarla', 'agil', 'kulube'], yik: ['duvar', 'kapi', 'kule', 'avkampi'] };
+const AIM = { yagma: ['ambar', 'tarla', 'agil', 'kulube'], yik: ['duvar', 'kapi', 'kule', 'avkampi', 'ahir'] };
 // akının geleceği yönler: ilki kamp, sonrakiler haritanın başka kıyıları
 function fronts() {
   const L = G.raidN + 1, n = Math.min(dif().fr, 1 + (L > 2) + (L > 6)), o = [[G.camp[0] + 1, G.camp[1] + 1]], ang = p => Math.atan2(p[1] - HY, p[0] - HX);
@@ -680,9 +693,9 @@ function raid() {
   G.raidN++; G.st.raids++; const L = G.raidN, n = Math.min(48, Math.max(1, Math.round((1.4 + L * .85 * (.8 + .2 * diff())) * dif().size)));
   const fr = (G.fr && G.fr.length ? G.fr : [[G.camp[0] + 1, G.camp[1] + 1]]).slice(0, Math.max(1, n >> 1)); G.fr = fr; G.frE = G.t + 45;
   for (let i = 0; i < n; i++) {
-    const [cx, cy] = fr[i % fr.length], j = i / fr.length | 0, wreck = L > 3 && dif().fr > 1 && i % 6 === 4;
+    const [cx, cy] = fr[i % fr.length], j = i / fr.length | 0, wreck = L > 3 && dif().fr > 1 && i % 6 === 4, atl = G.age >= 6 && dif().fr > 1 && i % 5 === 3;
     let x = cx + rnd(-1.5, 1.5), y = cy + rnd(-1.5, 1.5); if (!inb(x | 0, y | 0) || !pass(ix(x | 0, y | 0), 1)) { x = cx + .5; y = cy + .5; }
-    const u = addUnit(wreck ? 'ryikici' : j % 3 === 2 && L > 1 ? 'rokcu' : 'rmizrak', x, y, 1); if (wreck) u.aim = 'yik'; else if (L > 1 && dif().fr > 1 && i % 4 === 1) u.aim = 'yagma';
+    const u = addUnit(wreck ? 'ryikici' : atl ? 'ratli' : j % 3 === 2 && L > 1 ? 'rokcu' : 'rmizrak', x, y, 1); if (wreck) u.aim = 'yik'; else if (L > 1 && dif().fr > 1 && i % 4 === 1) u.aim = 'yagma';
   }
   if (L % 5 === 0) addUnit('reis', fr[0][0], fr[0][1], 1);
   emit('raid', { n, fr });
@@ -817,6 +830,7 @@ function load(str) {
   for (let i = 0; i < N * N; i++) setBlk(i); buildHeight(); applyMods(); reveal(); flood();
   // eski kayıtlar: yeni alanları tamamla
   if (G.dif === undefined) G.dif = 1; G.ach = G.ach || {}; G.st.finds = G.st.finds || 0; if (!G.finds) { G.finds = []; for (let i = 0; i < 6; i++) addFind(); }
+  if (!G.kv) { G.kv = 1; for (const b of G.blds) if (b.team === 0 && B[b.k].kad) b.hp *= surK(b.k); }
   if (!G.w) G.w = dunyaKur(); for (const e of G.w.e) for (const u of e.u) u.tt = rnd(9);
   // yokken biriken pay: en çok 8 saat, son gelirin onda biri
   const s = Math.min(8 * 3600, (Date.now() - o.at) / 1000), got = {};
@@ -849,7 +863,7 @@ function checkSave(str) {
   for (const [t, m] of [[o.tech, T], [o.perks, PERKS], [o.ach || {}, ACH]]) for (const k in t) if (!has(m, k) || !num(t[k], 0, 1e5)) bad();
   for (const f of o.finds || []) if (!has(FINDS, f.k) || !int(f.x, 0, N - 1) || !int(f.y, 0, N - 1)) bad();
   if (o.fr !== undefined && (!list(o.fr, 3) || o.fr.some(p => !list(p, 2) || p.length !== 2 || !num(p[0], 0, N - 1) || !num(p[1], 0, N - 1)))) bad();
-  if (o.hv !== undefined && o.hv !== 2) bad(); if (o.diz !== undefined && !int(o.diz, 0, 3)) bad(); if (o.sav !== undefined && !int(o.sav, 0, 1)) bad();
+  if (o.hv !== undefined && o.hv !== 2) bad(); if (o.kv !== undefined && o.kv !== 1) bad(); if (o.alt !== undefined && !int(o.alt, 0, 1e4)) bad(); if (o.diz !== undefined && !int(o.diz, 0, 3)) bad(); if (o.sav !== undefined && !int(o.sav, 0, 1)) bad();
   if (o.dif !== undefined && !int(o.dif, 0, DIFS.length - 1)) bad();
   if (o.gq && (!['got', 'day', 'kill', 'pil', 'pop'].includes(o.gq.t) || !num(o.gq.n, 0, 1e9) || (o.gq.t === 'got' && (!RES.includes(o.gq.r) || !num(o.gq.s, 0, 1e12))))) bad();
   return o;
