@@ -1,6 +1,7 @@
 'use strict';
 // Oyunun bütün tanımları: kaynaklar, çağlar, birimler, yapılar, bilgiler, totemler, yerleşimler.
-const N = 64;                       // harita kenarı (kare)
+let N = 64;                         // açık oyunun harita kenarı (kare); eski kayıtlar 64
+const BOY = 90;                     // yeni vadilerin kenarı
 const RES = ['food', 'wood', 'stone', 'flint', 'faith'];
 const RN = { food: 'Yiyecek', wood: 'Odun', stone: 'Taş', flint: 'Çakmaktaşı', faith: 'İnanç' };
 
@@ -208,5 +209,5 @@ const ACH = {
 };
 
 // Sürüm: index.html içindeki ?v= değerleriyle aynı olmalı
-const VER = '0.15.0-beta';
+const VER = '0.16.0-beta';
 const REPO = 'https://github.com/cinnetcrash/gobektepe-tarihsel-strateji-oyunu';

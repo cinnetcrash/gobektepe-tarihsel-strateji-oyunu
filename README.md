@@ -112,6 +112,8 @@ Oyunu bir adreste açmak ve sunucuyu kurmak için: [docs/cevrimici-kurulum.md](d
 
 Göbeklitepe, Karahantepe, Sayburç, Nevali Çori, Çayönü, Aşıklı Höyük ve Çatalhöyük. Her birinin su, orman, taş ve av dengesi farklıdır. Harita her yeni oyunda baştan üretilir.
 
+Vadiler 90×90 karedir. 0.16'dan önce başlanan oyunlar 64×64'lük haritalarıyla açılır; göç edince ya da yeni oyunda büyük haritaya geçilir.
+
 ## Kayıt
 
 Oyun 15 saniyede bir tarayıcıya otomatik kaydedilir. Tarayıcı verilerini silersen ilerleme kaybolur.

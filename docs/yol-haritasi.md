@@ -15,6 +15,7 @@ Aynı haritada canlı savaş seçilmedi: oyun motoru tek oyuncuya göre yazıld�
 4. **0.13 arazi ve savunma (bitti).** Belirgin tepeler, yürünebilen dereler. Savaşçılar merkezi kendiliğinden savunur, işçiler saldırıdan kaçar.
 5. **0.14 saldırı işareti ve diziliş (bitti).** Saldırı yerini gösteren işaret ve ok. Savaşçılar için küme, saf, kol ve çember.
 6. **0.15 yeni çağlar ve atlar (betada).** Bakırdan sonra Tunç, Demir, Kale ve sınırsız altın çağ. Çağla gelişen sur, kapı ve kule; ahır ve atlılar; ölenler beş saniye yerde kalır.
+7. **0.16 büyük harita ve yeni insanlar (betada).** Vadi alanı iki kat. İnsanlar eklemli çizilir: yüz, arkadan görünüş, kadın ve erkek, gerçek yürüme, çalışma ve vuruş hareketleri.
 
 ## Kurallar
 

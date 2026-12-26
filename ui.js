@@ -17,7 +17,7 @@ const cost = c => `<div class="cost">${Object.entries(c).map(([k, v]) => `<span 
 const icons = {};
 function icon(k) {
   const ky = B[k] && B[k].kad ? k + kad() : k; if (icons[ky]) return icons[ky]; const c = mk(112, 96), x = c.getContext('2d'); x.translate(56, 72);
-  if (U[k]) { const z = U[k].at ? 2 : 2.7; x.scale(z, z); x.translate(0, U[k].at ? 9 : 4); const g = G; G = { t: 0 }; drawUnit(x, { x: 0, y: 0, f: 1, k, id: 3, team: 0, st: 'idle' }, 0); G = g; }
+  if (U[k]) { const z = U[k].at ? 1.75 : HIDE[k] ? 2.35 : 2.7; x.scale(z, z); x.translate(0, U[k].at ? 11 : HIDE[k] ? 7 : 4); const g = G; G = { t: 0 }; drawUnit(x, { x: 0, y: 0, f: 1, k, id: 3, team: 0, st: 'idle' }, 0); G = g; }
   else if (k === 'tapinak') { x.scale(.6, .6); x.translate(0, 0); drawTemple(x, 0, 0, 1, ['tilki', 'boga']); }
   else if (B[k]) { const s = k === 'tarla' ? BS.tarla(2) : bSpr({ k, id: 0 }), z = Math.min(108 / s.w, 92 / s.h); x.setTransform(1, 0, 0, 1, 56, 48); x.drawImage(s.c, -s.w * z / 2, -s.h * z / 2, s.w * z, s.h * z); }
   else if (TOT[k]) { x.translate(0, 18); tpillar(x, 0, 0, 82, k); }
