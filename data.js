@@ -174,5 +174,5 @@ const ACH = {
 };
 
 // Sürüm: index.html içindeki ?v= değerleriyle aynı olmalı
-const VER = '0.9.2-beta';
+const VER = '0.9.3-beta';
 const REPO = 'https://github.com/cinnetcrash/gobektepe-tarihsel-strateji-oyunu';
