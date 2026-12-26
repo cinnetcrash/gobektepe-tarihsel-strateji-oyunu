@@ -27,7 +27,7 @@ Yeni oyunda rehber açılır ve ilk beş dakikada her adımı bir okla gösterir
 1. **Topla.** Bir toplayıcı seç, ağaca, yemiş çalısına ya da çakmaktaşına gönder.
 2. **Ateşi yak.** 20 odun ve 10 çakmaktaşı birikince ocağı seçip "Ateşi yak" düğmesine bas. İşaret turuncu bölgedeyken üç kez vur.
 3. **Kampı büyüt.** Ocaktan toplayıcı yetiştir. Kulübe nüfus sınırını artırır, çevresini açar ve geceleri aydınlatır; ambar taşıma yolunu kısaltır.
-4. **Savun.** İlk akın ateşten yaklaşık yedi dakika sonra gelir. Av kampı kurup savaşçı yetiştir. Geceleri ışığın dışında kurtlar dolaşır. Ocak yanarken biten yapılar da çevresini aydınlatır, kurtlar ışıktakilere saldırmaz.
+4. **Savun.** İlk akın ateşten yaklaşık yedi dakika sonra gelir. Av kampı kurup savaşçı yetiştir. Geceleri ışığın dışında kurtlar dolaşır. Ocak yanarken biten yapılar da çevresini aydınlatır, kurtlar ışıktakilere saldırmaz. İşçi ve savaşçılar kulübe ve kulelere sığınabilir (yapı başına 5 kişi): içeride zarar görmez ve iyileşirler, savaşçılar içeriden ok atar.
 5. **Dikilitaşları dik.** Dikilitaş çağında tapınak çemberini kur. Diktiğin her taş için üç hayvandan birini seçersin; hayvanın gücü o yerleşim boyunca sürer.
 6. **Göç et.** Tarım çağına ulaşıp 8 dikilitaş dikince tapınağı gömüp yeni bir tepeye geçebilirsin. Kazandığın miras puanlarıyla kalıcı güçler alırsın, ama rakipler de güçlenir.
 
@@ -41,6 +41,8 @@ Sol üstteki görev sıradaki adımı gösterir. "Otomatik" düğmesini açarsan
 | Grup seç | Sürükle | "Alan seç" açıkken sürükle |
 | Aynı türü seç | Çift tık | Çift dokun |
 | Emir ver | Sağ tık | Seçtikten sonra hedefe dokun |
+| Eve gir | Kulübeye sağ tık veya "Eve gir" | Kulübeye dokun veya "Eve gir" |
+| Evden çıkar | Kulübeyi seç, "Dışarı çıkar" | Aynı |
 | Haritayı kaydır | Ok tuşları veya orta tuşla sürükle | Parmakla sürükle |
 | Yakınlaştır | Tekerlek | İki parmak |
 | Yapı yerleştir | Sol tık | Yere dokun, onaylamak için aynı yere tekrar dokun |

@@ -83,6 +83,7 @@ emit = (t, x) => {
   if (t === 'ach') { say(`Başarı: ${ACH[x].n} (+${ACH[x].p} miras puanı)`, 0, 5000); sfx('good'); }
   if (t === 'quest') { const r = Object.entries(x.r).map(([k, v]) => `+${v} ${RN[k].toLocaleLowerCase('tr')}`).join(', '); say(`Görev tamam: ${x.n} (${r})`); sfx('good'); }
   if (t === 'say') say(x);
+  if (t === 'in') rev++;
   if (t === 'alarm') { const n = performance.now(); if (n - lastAlarm > 9000) { const [sx, sy] = toScr(x.x, x.y); if (sx < 0 || sy < 0 || sx > W || sy > H) { say(`${(x.b ? B : U)[x.k].n} saldırı altında`, 1); lastAlarm = n; ui.alarm = [x.x, x.y]; } } }
   if (t === 'event') event(x);
   if (t === 'over') over();
@@ -170,7 +171,7 @@ const KEYS = 'qwertasdfgzxcvb'; let acts = [], sig = '';
 function A(id, n, img, c, run, o = {}) { acts.push({ id, n, img, c, run, ...o }); }
 function panel() {
   const us = selU(), b = selB(), one = ui.sel.size === 1 ? G.by.get([...ui.sel][0]) : null; ui.one = b;
-  const s = [rev, G.age, G.lit, pillars(), Object.values(G.tech).join(), [...ui.sel].join(), b && b.prog >= 1, b && b.q.map(q => q.k || q.t).join(), placing, !!G.blds.find(b => b.k === 'tapinak'), canBury()].join('|');
+  const s = [rev, G.age, G.lit, pillars(), Object.values(G.tech).join(), [...ui.sel].join(), b && b.prog >= 1, b && inside(b).length, G.blds.some(b => b.team === 0 && b.prog >= 1 && B[b.k].ev), b && b.q.map(q => q.k || q.t).join(), placing, !!G.blds.find(b => b.k === 'tapinak'), canBury()].join('|');
   if (s !== sig) {
     sig = s; acts = []; let who = '';
     if (us.length) {
@@ -178,6 +179,7 @@ function panel() {
       who = us.length === 1 ? `<b>${U[us[0].k].n}</b><p id="live"></p>` : `<b>${us.length} kişi</b><p>${Object.entries(c).map(([k, n]) => n + ' ' + U[k].n.toLocaleLowerCase('tr')).join(', ')}</p>`;
       if (v.length) for (const k of BUILD) if (B[k].age <= G.age && !(B[k].one && G.blds.some(b => b.k === k))) A('b' + k, B[k].n, k, B[k].c, () => { placing = placing === k ? null : k; if (placing) { ui.ghost = null; const [x, y] = toTile(W / 2, H / 2); if (coarse) ghostAt(x, y); say(coarse ? 'Yere dokunup yerleştir, aynı yere tekrar dokununca kurulur' : 'Yer seç, sol tıkla kur', 0, 2600); } else ui.ghost = null; rev++; }, { d: B[k].d, on: placing === k });
       if (v.length && G.age < 1) who += '<p>Yemiş, odun ve çakmaktaşı topla.</p>'; else if (v.length && placing) who += '<p>Vazgeçmek için aynı düğmeye bas.</p>';
+      if (G.blds.some(b => b.team === 0 && b.prog >= 1 && B[b.k].ev)) A('gir', 'Eve gir', 'kulube', null, () => hide(us), { d: 'En yakın boş kulübeye ya da kuleye sığın. İçeride kimse zarar görmez, yaralar iyileşir.' });
       A('stop', 'Dur', null, null, () => us.forEach(stop), { d: 'Emri iptal et', ic: '<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>' });
     } else if (b) {
       who = `<b>${B[b.k].n}</b><p id="live">${B[b.k].d}</p><div id="que"></div>`;
@@ -195,6 +197,7 @@ function panel() {
         }
         for (const k in T) if (T[k].at === b.k && T[k].age <= G.age && (!G.tech[k] || T[k].inf)) A('t' + k, T[k].n + (T[k].inf && G.tech[k] ? ' ' + (G.tech[k] + 1) : ''), k, techCost(k), () => err(enqueue(b, 't', k)), { d: T[k].d });
       }
+      if (B[b.k].ev && inside(b).length) A('cik', `Dışarı çıkar (${inside(b).length})`, 'insan', null, () => { goOut(b); rev++; }, { big: 1, d: 'Herkes çıkar, işçiler işine döner' });
       if (b.k !== 'ocak') A('del', 'Yık', null, null, () => { ui.sel.clear(); const c = B[b.k].c || {}; for (const r in c) G.res[r] += Math.round(c[r] * .4); rmBld(b); addFx({ t: 'puff', x: b.x + b.s / 2, y: b.y + b.s / 2, r: 50 }); }, { sure: 1, d: 'Yapıyı kaldırır, maliyetin %40’ı geri gelir', ic: '<path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>' });
     } else if (one) who = `<b>${(one.b ? B : U)[one.k].n}</b><p id="live"></p>`;
     $('panel').hidden = !who; $('who').innerHTML = who;
@@ -206,7 +209,7 @@ function panel() {
   const l = $('live'); if (l && one) {
     const hp = `Can ${Math.ceil(one.hp)}/${Math.round(maxHp(one))}`; let x;
     if (one.b) x = one.prog < 1 ? `Kuruluyor: %${Math.floor(one.prog * 100)}` : one.team ? hp : `${B[one.k].d} ${one.hp < maxHp(one) - 1 ? hp + '.' : ''}`;
-    else x = one.k === 'insan' ? `${hp}. ${{ idle: 'Boşta', gather: 'Topluyor', ret: 'Taşıyor', build: 'Kuruyor', attack: 'Avlanıyor', move: 'Yürüyor' }[one.st]}${one.ca > .5 ? `, elinde ${Math.floor(one.ca)} ${RN[one.cr].toLocaleLowerCase('tr')}` : ''}` : `${hp}${one.team === 0 ? `. Saldırı ${Math.round(U[one.k].atk * M.atk)}` : ''}`;
+    else x = one.k === 'insan' ? `${hp}. ${{ idle: 'Boşta', gather: 'Topluyor', ret: 'Taşıyor', build: 'Kuruyor', attack: 'Avlanıyor', move: 'Yürüyor', enter: 'Eve gidiyor' }[one.st]}${one.ca > .5 ? `, elinde ${Math.floor(one.ca)} ${RN[one.cr].toLocaleLowerCase('tr')}` : ''}` : `${hp}${one.team === 0 ? `. Saldırı ${Math.round(U[one.k].atk * M.atk)}` : ''}`;
     if (l.textContent !== x) l.textContent = x;
   }
 }
@@ -284,12 +287,15 @@ function command(sx, sy) {
   const v = us.filter(u => u.k === 'insan'), o = us.filter(u => u.k !== 'insan'), mv = a => a.length && oMove(a, clamp(x, .5, N - .5), clamp(y, .5, N - .5), 1), t = p.u || p.b;
   if (t && (t.team === 1 || (t.team === 2))) { us.forEach(u => oAttack(u, t)); addFx({ t: 'ping', x: t.b ? t.x + t.s / 2 : t.x, y: t.b ? t.y + t.s / 2 : t.y, c: '#ff5a3c' }); return; }
   if (p.b) {
-    addFx({ t: 'ping', x: p.b.x + p.b.s / 2, y: p.b.y + p.b.s / 2 }); mv(o); if (!v.length) return;
+    addFx({ t: 'ping', x: p.b.x + p.b.s / 2, y: p.b.y + p.b.s / 2 });
+    if (B[p.b.k].ev && p.b.prog >= 1) { const fix = p.b.hp < maxHp(p.b) - 1 ? v : []; fix.forEach(u => oBuild(u, p.b)); hide(us.filter(u => !fix.includes(u)), p.b); return; }
+    mv(o); if (!v.length) return;
     if (p.b.prog < 1 || p.b.hp < maxHp(p.b) - 1) v.forEach(u => oBuild(u, p.b)); else if (p.b.k === 'tarla') v.forEach(u => oGather(u, { b: p.b.id })); else if (B[p.b.k].drop && v.some(u => u.ca > 0)) v.forEach(u => { if (u.ca > 0) { stop(u); u.st = 'ret'; } }); else mv(v); return;
   }
   if (p.n !== undefined && v.length) { v.forEach((u, i) => { let c = p.n; if (i > 2) { const k = nearNode(p.n % N, p.n / N | 0, n => n.t === G.node[p.n].t, 4, p.n); if (k >= 0 && i % 2) c = k; } oGather(u, { n: c }); }); addFx({ t: 'ping', x: p.n % N + .5, y: (p.n / N | 0) + .5, c: '#ffd25e' }); mv(o); return; }
   mv(us); addFx({ t: 'ping', x, y });
 }
+const hide = (us, b) => { const n = us.length && shelter(us, b); if (n) say(n === us.length ? 'Evlerde boş yer yok' : `${n} kişiye yer kalmadı`, 1); };
 function ghostAt(x, y) { const s = B[placing].s; ui.ghost = { k: placing, x: Math.round(x - s / 2), y: Math.round(y - s / 2) }; }
 function cancelPlace() { if (placing) { placing = null; ui.ghost = null; rev++; } }
 function putDown() { const g = ui.ghost, b = place(g.k, g.x, g.y, selU().filter(u => u.k === 'insan')); if (err(b)) return; sfx('built'); if (!B[g.k].multi || !can(B[g.k].c)) cancelPlace(); }
@@ -297,7 +303,7 @@ function tap(sx, sy, type, shift) {
   if (placing) { const [x, y] = toTile(sx, sy); if (type === 'mouse') { ghostAt(x, y); putDown(); } else { const o = ui.ghost; ghostAt(x, y); if (o && Math.abs(o.x - ui.ghost.x) < 2 && Math.abs(o.y - ui.ghost.y) < 2) { ui.ghost = o; putDown(); } } return; }
   const p = pickAt(sx, sy), n = performance.now(), dbl = n - lastTap[0] < 330 && p.u && p.u.id === lastTap[1]; lastTap = [n, p.u ? p.u.id : 0];
   if (dbl && p.u.team === 0) return select(G.units.filter(u => { const [a, b] = toScr(u.x, u.y); return u.team === 0 && u.k === p.u.k && a > 0 && b > 0 && a < W && b < H; }).map(u => u.id));
-  if (type !== 'mouse' && selU().length && !(p.u && p.u.team === 0)) { const v = selU().some(u => u.k === 'insan'); if (!p.b || p.b.team || (v && (p.b.prog < 1 || p.b.k === 'tarla' || p.b.hp < maxHp(p.b) - 1 || (B[p.b.k].drop && selU().some(u => u.ca > 1))))) return command(sx, sy); }
+  if (type !== 'mouse' && selU().length && !(p.u && p.u.team === 0)) { const v = selU().some(u => u.k === 'insan'); if (!p.b || p.b.team || (B[p.b.k].ev && p.b.prog >= 1) || (v && (p.b.prog < 1 || p.b.k === 'tarla' || p.b.hp < maxHp(p.b) - 1 || (B[p.b.k].drop && selU().some(u => u.ca > 1))))) return command(sx, sy); }
   const t = p.u || p.b; if (t) { sfx('click'); select([t.id], shift && t.team === 0 && !t.b); } else if (p.n !== undefined && !shift) { select([]); const d = NODE[G.node[p.n].t]; addFx({ t: 'txt', s: `${d.n}: ${Math.ceil(G.node[p.n].a)}`, x: p.n % N + .5, y: (p.n / N | 0) + .5 }); } else if (!shift) select([]);
 }
 C.addEventListener('pointerdown', e => {

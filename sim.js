@@ -157,7 +157,7 @@ function newGame(site = 0, carry = {}) {
   const seed = (Math.random() * 1e9) | 0;
   G = {
     v: 1, seed, site, run: carry.run || 0, t: DAY * .07, id: 1, age: 0, lit: false, res: { food: 100, wood: 0, stone: 0, flint: 0, faith: 0 },
-    units: [], blds: [], by: new Map(), occ: new Int32Array(N * N), blk: new Uint8Array(N * N), exp: new Uint8Array(N * N), vis: new Uint8Array(N * N), fords: [],
+    units: [], ins: [], blds: [], by: new Map(), occ: new Int32Array(N * N), blk: new Uint8Array(N * N), exp: new Uint8Array(N * N), vis: new Uint8Array(N * N), fords: [],
     tech: {}, tot: [], pend: null, perks: carry.perks || {}, her: carry.her || 0, dif: carry.dif === undefined ? 1 : carry.dif, ach: carry.ach || {}, finds: [], best: carry.best || { day: 0, pil: 0, runs: 0 }, q: carry.run ? 100 : 0, gq: null,
     raidT: 420, raidN: 0, campLv: 0, campT: 0, camp: null, evT: 200, buff: 0, auto: !!carry.auto, wolfN: 0, inc: { food: 0, wood: 0, stone: 0, flint: 0, faith: 0 }, got: { food: 0, wood: 0, stone: 0, flint: 0, faith: 0 },
     st: { kill: 0, lost: 0, camps: 0, raids: 0, finds: 0 }, over: false,
@@ -181,6 +181,7 @@ function addBld(k, x, y, team, prog = 0) {
   return b;
 }
 function rmBld(b) {
+  if (b.team === 0) goOut(b);
   G.blds.splice(G.blds.indexOf(b), 1); G.by.delete(b.id);
   for (let j = 0; j < b.s; j++) for (let i = 0; i < b.s; i++) { const c = ix(b.x + i, b.y + j); G.occ[c] = 0; setBlk(c); }
 }
@@ -207,7 +208,7 @@ const can = c => Object.entries(c).every(([k, v]) => G.res[k] >= v);
 const pay = c => { for (const k in c) G.res[k] -= c[k]; };
 const gain = (r, a, count = true) => { G.res[r] += a; if (count) G.got[r] += a; };
 const mine = k => G.blds.filter(b => b.team === 0 && b.k === k && b.prog >= 1);
-const pop = () => { let n = 0; for (const u of G.units) if (u.team === 0) n++; for (const b of G.blds) if (b.team === 0) for (const q of b.q) if (q.t === 'u') n++; return n; };
+const pop = () => { let n = G.ins.length; for (const u of G.units) if (u.team === 0) n++; for (const b of G.blds) if (b.team === 0) for (const q of b.q) if (q.t === 'u') n++; return n; };
 const cap = () => { let n = 6 + 4 * (G.perks.yer || 0); for (const b of G.blds) if (b.team === 0 && b.prog >= 1) n += B[b.k].pop || 0; return Math.min(n, 120); };
 const temple = () => G.blds.find(b => b.k === 'tapinak' && b.prog >= 1);
 const pillars = () => G.tot.length;
@@ -287,6 +288,27 @@ function oGather(u, g) {   // g: {n:kare} | {b:tarla}
   stop(u); u.g = g; u.cr = r; u.gt = g.b ? 'farm' : G.node[g.n].t; u.st = 'gather'; u.bad = 0;
 }
 const oBuild = (u, b) => { if (u.k !== 'insan') return; const g = u.g ? { ...u.g, t: u.gt, r: u.cr } : u.st === 'build' ? u.job : null; stop(u); u.job = g; u.st = 'build'; u.tg = b.id; };
+// eve girme: içerideki kişi G.units'ten çıkar, G.ins'te bekler; kimse ona saldıramaz
+const inside = b => G.ins.filter(u => u.inb === b.id);
+const roomIn = b => b.team === 0 && b.prog >= 1 && B[b.k].ev ? B[b.k].ev - inside(b).length - G.units.filter(u => u.st === 'enter' && u.tg === b.id).length : 0;
+const oEnter = (u, b) => { const g = u.g ? { ...u.g, t: u.gt, r: u.cr } : u.st === 'build' ? u.job : null; stop(u); u.job = g; u.st = 'enter'; u.tg = b.id; };
+// önce istenen eve, dolarsa en yakın boş yere; giremeyenlerin sayısını döndürür
+function shelter(us, first) {
+  let left = 0; us = us.filter(u => u.team === 0 && !(u.st === 'enter' && first && u.tg === first.id)); for (const u of us) if (u.st === 'enter') stop(u);
+  for (const u of us) { let b = first && roomIn(first) > 0 ? first : null; if (!b) { let bd = first ? 14 : 1e9; for (const o of G.blds) if (roomIn(o) > 0) { const d = dist(u, o); if (d < bd) { bd = d; b = o; } } } if (b) oEnter(u, b); else left++; }
+  return left;
+}
+function goIn(u, b) { stop(u); u.mv = u.act = 0; u.home = u.back = u.res = null; u.inb = b.id; G.units.splice(G.units.indexOf(u), 1); G.by.delete(u.id); G.ins.push(u); emit('in', b); }
+function doorOf(b) {
+  const x = b.x + b.s / 2, y = b.y + b.s + .4; if (inb(x | 0, y | 0) && pass(ix(x | 0, y | 0), 0)) return [x, y];
+  for (let r = 1; r < 6; r++) for (let j = -r; j < b.s + r; j++) for (let i = -r; i < b.s + r; i++) if (inb(b.x + i, b.y + j) && pass(ix(b.x + i, b.y + j), 0)) return [b.x + i + .5, b.y + j + .5];
+  return [x, clamp(y, 0, N - .5)];
+}
+function goOut(b) {
+  const l = inside(b); if (!l.length) return 0; const [x, y] = doorOf(b); G.ins = G.ins.filter(u => u.inb !== b.id);
+  l.forEach((u, i) => { delete u.inb; const a = x + (i % 3 - 1) * .35, c = y + (i / 3 | 0) * .35, ok = inb(a | 0, c | 0) && pass(ix(a | 0, c | 0), 0); u.x = u.px = ok ? a : x; u.y = u.py = ok ? c : y; G.units.push(u); G.by.set(u.id, u); if (u.job) resume(u); });
+  return l.length;
+}
 const oAttack = (u, t) => { stop(u); u.st = 'attack'; u.tg = t.id; u.man = 1; };
 // yapı ocağı dış dünyadan koparıyor mu?
 function seals(k, x, y) {
@@ -445,6 +467,12 @@ function tickUnit(u, dt) {
       } else step(u, dt);
       break;
     }
+    case 'enter': {
+      const b = G.by.get(u.tg); if (!b || b.prog < 1 || inside(b).length >= B[b.k].ev) { stop(u); if (u.job) resume(u); break; }
+      const o = reach(u, rectOf(b), .8); if (o === -1) { stop(u); break; }
+      if (o) { goIn(u, b); return; } step(u, dt);
+      break;
+    }
     case 'attack': {
       const t = G.by.get(u.tg);
       if (!t || t.hp <= 0 || (u.k === 'kurt' && !t.b && inLight(t.x, t.y) && Math.random() < dt)) { const g = u.back, z = u.res; u.back = u.res = null; if (g && (g.b || G.node[g.n])) oGather(u, g); else { stop(u); if (z) { u.st = 'amove'; u.dst = z; setPath(u, z); } } break; }
@@ -483,9 +511,10 @@ function tickBld(b, dt) {
   b.wk0 = b.wk; b.wk = 0;
   if (b.k === 'agil') gain('food', .75 * M.pen * dt);
   if (b.k === 'tapinak') gain('faith', (.12 + .05 * pillars()) * M.faith * dt);
-  if (b.k === 'kule' || (b.k === 'ocak' && G.lit)) {
+  let gar = 0; if (d.ev && G.ins.length) for (const u of G.ins) if (u.inb === b.id) { u.hp = Math.min(maxHp(u), u.hp + 1.5 * dt); if (U[u.k].mil) gar++; if (u.k === 'saman') gain('faith', .08 * M.faith * dt); }
+  if (b.k === 'kule' || (b.k === 'ocak' && G.lit) || gar) {
     b.cd -= dt; if (b.cd <= 0) {
-      b.cd = d.cd || 1.6; const r = d.r || 5.5, c = { x: b.x + b.s / 2, y: b.y + b.s / 2, team: 0 }; let t = null, bd = r + b.s / 2;
+      b.cd = b.k === 'kulube' ? 2.4 / gar : (d.cd || 1.6) / (1 + gar * .3); const r = d.r || 5.5, c = { x: b.x + b.s / 2, y: b.y + b.s / 2, team: 0 }; let t = null, bd = r + b.s / 2;
       for (const o of G.units) if (foes(c, o)) { const e = Math.hypot(o.x - c.x, o.y - c.y); if (e < bd) { bd = e; t = o; } }
       if (t) { emit('fx', { t: 'arrow', x: c.x, y: c.y, h: b.k === 'kule' ? 60 : 20, tx: t.x, ty: t.y }); hurt(t, (d.atk || 5) * M.tower, b); }
     }
@@ -547,7 +576,7 @@ const EV = {
 function dry() { for (const n of G.node) if (n && (n.t === 'bush' || n.t === 'wheat')) n.a *= .5; }
 
 // ---- görevler ----
-const cntU = k => G.units.filter(u => u.team === 0 && u.k === k).length;
+const cntU = k => G.ins.filter(u => u.k === k).length + G.units.filter(u => u.team === 0 && u.k === k).length;
 const jobs = r => G.units.filter(u => u.g && u.cr === r).length;
 const Q = [
   { n: 'Yemiş topla', d: 'Bir toplayıcı seç, yemiş çalısına gönder.', p: () => [jobs('food') ? 1 : 0, 1], r: { food: 20 } },
@@ -614,10 +643,10 @@ function tick(dt) {
 
 // ---- kayıt ----
 function save() {
-  const { by, occ, blk, vis, ter, node, exp, units, blds, ...o } = G;
+  const { by, occ, blk, vis, ter, node, exp, units, ins, blds, ...o } = G;
   o.nodes = []; node.forEach((n, i) => { if (n) o.nodes.push([i, n.t, Math.round(n.a), n.m, n.e || 0]); });
   let s = ''; for (let i = 0; i < N * N; i += 6) { let v = 0; for (let j = 0; j < 6; j++) v |= (exp[i + j] ? 1 : 0) << j; s += String.fromCharCode(48 + v); } o.exp = s;
-  o.units = units.map(({ path, tt, px, py, ...u }) => ({ ...u, x: +u.x.toFixed(2), y: +u.y.toFixed(2), hp: +u.hp.toFixed(1), w: 0 })); o.blds = blds; o.at = Date.now();
+  const pk = ({ path, tt, px, py, ...u }) => ({ ...u, x: +u.x.toFixed(2), y: +u.y.toFixed(2), hp: +u.hp.toFixed(1), w: 0 }); o.units = units.map(pk); o.ins = ins.map(pk); o.blds = blds; o.at = Date.now();
   return JSON.stringify(o);
 }
 function load(str) {
@@ -627,6 +656,7 @@ function load(str) {
   G.ter = genTerrain(G.seed, G.site); for (const k of G.fords) G.ter[k] = 4;
   for (const [i, t, a, m, x] of o.nodes) if (NODE[t]) G.node[i] = { t, a: Math.max(1, a), m, ...(x ? { e: x } : {}) }; delete G.nodes;
   for (const b of G.blds) { G.by.set(b.id, b); for (let j = 0; j < b.s; j++) for (let i = 0; i < b.s; i++) G.occ[ix(b.x + i, b.y + j)] = b.id; }
+  G.ins = G.ins || []; for (const u of G.ins) u.tt = rnd(9);
   for (const u of G.units) { u.tt = rnd(9); G.by.set(u.id, u); if (u.st === 'move') u.st = 'idle'; if (u.st === 'amove') u.st = 'idle'; }
   for (let i = 0; i < N * N; i++) setBlk(i); applyMods(); reveal(); flood();
   // eski kayıtlar: yeni alanları tamamla
@@ -650,8 +680,9 @@ function checkSave(str) {
   if (o.v !== 1 || o.over || !int(o.site, 0, SITES.length - 1) || !int(o.seed, 0, 1e9) || !int(o.age, 0, AGES.length - 1) || !num(o.t, 0, 1e9) || !int(o.id, 1, 1e9) || !int(o.run, 0, 1e5) || !num(o.her, 0, 1e7) || !num(o.at, 0, 1e13)) bad();
   if (typeof o.exp !== 'string' || o.exp.length !== Math.ceil(N * N / 6)) bad();
   for (const r of RES) if (!num(o.res[r], 0, 1e9) || !num(o.inc[r], -1e6, 1e6) || !num(o.got[r], 0, 1e12)) bad();
+  if (o.ins === undefined) o.ins = []; if (!list(o.ins, 1500)) bad(); for (const u of o.ins) if (u.team !== 0 || !o.blds.some(b => b.id === u.inb && b.team === 0 && has(B, b.k) && B[b.k].ev)) bad();
   if (!list(o.units, 1500) || !list(o.blds, 1500) || !list(o.nodes, N * N) || !list(o.fords, N * N) || !list(o.tot, 12) || !list(o.camp, 2)) bad();
-  for (const u of o.units) if (!has(U, u.k) || !num(u.x, 0, N - .001) || !num(u.y, 0, N - .001) || !num(u.hp, 0, 1e6) || !int(u.team, 0, 2) || !int(u.id, 1, o.id)) bad();
+  for (const u of [...o.units, ...o.ins]) if (!has(U, u.k) || !num(u.x, 0, N - .001) || !num(u.y, 0, N - .001) || !num(u.hp, 0, 1e6) || !int(u.team, 0, 2) || !int(u.id, 1, o.id)) bad();
   for (const b of o.blds) { if (!has(B, b.k) || b.s !== B[b.k].s || !int(b.x, 0, N - b.s) || !int(b.y, 0, N - b.s) || !num(b.prog, 0, 1) || !num(b.hp, 0, 1e6) || !int(b.team, 0, 1) || !int(b.id, 1, o.id) || !list(b.q, 50)) bad(); for (const q of b.q) if (!['u', 't', 'a', 'p'].includes(q.t) || (q.t === 'u' && !has(U, q.k)) || (q.t === 't' && !has(T, q.k)) || !num(q.l, -1e4, 1e5) || !num(q.s, .01, 1e5)) bad(); }
   if (!o.blds.some(b => b.k === 'ocak' && b.team === 0)) bad();
   for (const n of o.nodes) if (!list(n, 5) || !int(n[0], 0, N * N - 1) || !has(NODE, n[1]) || !num(n[2], 0, 1e6) || !num(n[3], 0, 1e6)) bad();
