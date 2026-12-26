@@ -50,7 +50,30 @@ function sfx(k) {
   const n = performance.now(); if (n - (snd.last[k] || 0) < 90) return; snd.last[k] = n;
   ({ click() { tone(420, .06, .08, 'triangle', 300); }, order() { drum(0, .18); }, hit() { hiss(.08, .16, 1800); }, arrow() { hiss(.1, .07, 3200); }, chop() { hiss(.05, .08, 900); }, spark() { hiss(.12, .5, 4200); }, bad() { tone(150, .18, .16, 'triangle', 100); }, built() { drum(0, .35); drum(.13, .35); tone(520, .3, .09, 'triangle', 520, .26); }, good() { flute([392, 466, 587]); }, age() { drum(0); drum(.2); drum(.4); flute([294, 349, 440, 587, 698]); }, raid() { for (let i = 0; i < 6; i++) drum(i * .17, i % 3 ? .35 : .6); tone(174, 1.1, .16, 'sawtooth', 155, .1); }, night() { tone(330, 1.3, .1, 'sine', 520); tone(520, 1, .08, 'sine', 300, 1.1); } })[k]?.();
 }
-let beat = 0; setInterval(() => { if (!playing() || !snd.on || document.hidden) return; beat++; const n = dark() > .5; if (beat % 8 === 1) drum(0, .1); if (beat % 8 === 4 && !n) drum(0, .06); if (beat % 24 === 10) flute([[294, 349, 330], [392, 349, 294], [440, 392, 466]][Math.random() * 3 | 0], .03); if (G.lit && Math.random() < .4) hiss(.04, .05, 2600); }, 450);
+// ---- müzik: gündüz, gece ve akın parçaları; sahne değişince biri kısılır öbürü açılır ----
+const mz = { v: +(store.get('tt-muz') ?? (snd.on ? 2 : 0)), L: {}, k: null, tut: 0, ara: 0 };
+const mzAc = k => {
+  let m = mz.L[k]; if (m) return m; const a = new Audio(`muzik/${k}.mp3`); a.preload = 'auto'; m = mz.L[k] = { a, s: 0 }; a.volume = 0;
+  // iPhone ses düzeyini yalnız WebAudio üzerinden değiştirir; dosyadan açılınca (file://) bu yol sessiz kalır
+  if (/^http/.test(location.protocol)) try { const c = mz.c = mz.c || new (window.AudioContext || window.webkitAudioContext)(); m.g = c.createGain(); m.g.gain.value = 0; c.createMediaElementSource(a).connect(m.g).connect(c.destination); a.volume = 1; } catch { m.g = null; }
+  a.onended = () => { if (mz.k === k && k !== 'akin') { mz.ara = performance.now() + 25000; m.bek = 1; } else a.play().catch(() => { }); }; return m;
+};
+// tarayıcılar sesi ancak bir dokunuştan sonra başlatır: üç parçanın kilidini ilk dokunuşta aç
+function mzKilit() { if (!started || !mz.v || mz.ok) return; mz.ok = 1; for (const k of ['gunduz', 'gece', 'akin']) { const m = mzAc(k); m.a.play().then(() => { if (mz.k !== k) m.a.pause(); }).catch(e => { if (e.name === 'NotAllowedError') mz.ok = 0; }); } mz.c?.resume().catch(() => { }); }
+for (const t of ['pointerup', 'keydown']) addEventListener(t, () => { mzKilit(); if (mz.c?.state === 'suspended' && mz.v && !document.hidden) mz.c.resume().catch(() => { }); });
+const caliyor = () => { const m = mz.L[mz.k]; return !!(mz.v && m && !m.a.paused); };
+setInterval(() => {
+  if (!mz.ok || !started) return; const n = performance.now();
+  if (G.units.some(u => u.team === 1 && !u.guard && (G.vis[ix(u.x | 0, u.y | 0)] || Math.hypot(u.x - HX, u.y - HY) < 16))) mz.tut = n + 9000;
+  const k = n < mz.tut ? 'akin' : dark() > .55 ? 'gece' : 'gunduz', sus = document.hidden || !mz.v;
+  if (k !== mz.k) { mz.k = k; const m = mzAc(k); m.bek = 0; if (k === 'akin') m.a.currentTime = 0; }
+  for (const j in mz.L) {
+    const m = mz.L[j], h = j === mz.k && !sus && !m.bek ? [0, .2, .5][mz.v] * (paused ? .5 : 1) : 0;
+    if (j === mz.k && m.bek && n > mz.ara) m.bek = 0; if (h && m.a.paused) m.a.play().catch(() => { });
+    m.s += clamp(h - m.s, -.03, j === 'akin' ? .05 : .02); if (m.g) m.g.gain.value = m.s; else m.a.volume = clamp(m.s, 0, 1); if (!h && (m.s < .005 || document.hidden) && !m.a.paused) m.a.pause();
+  }
+}, 150);
+let beat = 0; setInterval(() => { if (!playing() || !snd.on || document.hidden) return; beat++; const n = dark() > .5; if (caliyor()) { if (G.lit && Math.random() < .4) hiss(.04, .05, 2600); return; } if (beat % 8 === 1) drum(0, .1); if (beat % 8 === 4 && !n) drum(0, .06); if (beat % 24 === 10) flute([[294, 349, 330], [392, 349, 294], [440, 392, 466]][Math.random() * 3 | 0], .03); if (G.lit && Math.random() < .4) hiss(.04, .05, 2600); }, 450);
 
 // ---- durum ----
 const ui = { sel: new Set(), hov: -1, ghost: null, box: null, one: null };
@@ -88,7 +111,13 @@ emit = (t, x) => {
   if (t === 'ach') { say(`Başarı: ${ACH[x].n} (+${ACH[x].p} miras puanı)`, 0, 5000); sfx('good'); }
   if (t === 'quest') { const r = Object.entries(x.r).map(([k, v]) => `+${v} ${RN[k].toLocaleLowerCase('tr')}`).join(', '); say(`Görev tamam: ${x.n} (${r})`); sfx('good'); }
   if (t === 'say') say(x);
-  if (t === 'in') rev++;
+  if (t === 'in' || t === 'yol') rev++;
+  if (t === 'gitti') { ui.sel.delete(x.id); rev++; }
+  if (t === 'haber') { say(x.s, x.bad, 6500); sfx(x.bad ? 'raid' : 'good'); }
+  if (t === 'dondu') { const m = Object.entries(x.m).filter(([, v]) => v).map(([k, v]) => `+${v} ${RN[k].toLocaleLowerCase('tr')}`).join(', '); say(`${klanAdi(x.v)} yolundan ${x.u.length} kişi döndü${m ? ': ' + m : ''}`, 0, 5500); sfx('good'); rev++; }
+  if (t === 'itt') { say(`${klanAdi(x)} artık müttefikin. Büyük akınlarda savaşçı yollayacak.`, 0, 6000); sfx('age'); }
+  if (t === 'dusman') { say(`${klanAdi(x.v)} öç için ${x.a} savaşçıyla yola çıktı! ${Math.round(x.t1 - x.t0)} saniye sonra burada.`, 1, 7500); sfx('raid'); }
+  if (t === 'baskin') { say(`${klanAdi(x.v)} akıncıları ${dirs(x.fr)} geldi: ${x.n} savaşçı`, 1, 6000); sfx('raid'); }
   if (t === 'alarm') { const n = performance.now(); if (n - lastAlarm > 9000) { const [sx, sy] = toScr(x.x, x.y); if (sx < 0 || sy < 0 || sx > W || sy > H) { say(`${(x.b ? B : U)[x.k].n} saldırı altında`, 1); lastAlarm = n; ui.alarm = [x.x, x.y]; } } }
   if (t === 'event') event(x);
   if (t === 'over') over();
@@ -97,11 +126,11 @@ emit = (t, x) => {
 // ---- pencereler ----
 const MB = $('modal').firstElementChild; let onClose = null;
 function modal(html, act = {}, locked) {
-  MB.innerHTML = (locked ? '' : '<button class="x" data-a="close" aria-label="Kapat">×</button>') + html; $('modal').hidden = false; modalOpen = true; MB.scrollTop = 0; hideTip();
+  MB.classList.remove('genis'); MB.innerHTML = (locked ? '' : '<button class="x" data-a="close" aria-label="Kapat">×</button>') + html; $('modal').hidden = false; modalOpen = true; MB.scrollTop = 0; hideTip();
   MB.onclick = e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; sfx('click'); const [k, v] = b.dataset.a.split(':'); if (k === 'close') close(); else act[k]?.(v, b); };
   modal.locked = locked; MB.querySelector('.go,[data-a]')?.focus({ preventScroll: true });
 }
-function close() { $('modal').hidden = true; modalOpen = false; modal.locked = false; const f = onClose; onClose = null; f?.(); if (!modalOpen && started && G.pend) totems(); rev++; }
+function close() { $('modal').hidden = true; MB.classList.remove('genis'); modalOpen = false; modal.locked = false; const f = onClose; onClose = null; f?.(); if (!modalOpen && started && G.pend) totems(); rev++; }
 $('modal').onclick = e => { if (e.target === $('modal') && !modal.locked) close(); };
 
 function fire() {
@@ -124,7 +153,38 @@ function event(k) { const e = EV[k]; if (modalOpen) return; modal(`<h2>${e.n}</h
 function over() { const g = Math.round(herGain() / 2); modal(`<h2>Ocak söndü</h2><p>Kamp dağıldı, ama közü taşıyanlar kurtuldu. ${dayN()} gün dayandın, ${pillars()} dikilitaş diktin. Klan ${g} miras puanı ile yeniden başlayacak.</p><button class="btn go" data-a="re">Yeni bir ocak kur</button><a class="btn mid" href="${esc(issueUrl())}" target="_blank" rel="noopener">Ne oldu, bize yaz (GitHub)</a>`, { re() { const c = carryOver(.5, 0); newGame(G.site, c); close(); begin(); } }, 1); }
 function bury() {
   let s = (G.site + 1) % SITES.length, L = () => SITES.map((x, i) => `<button data-a="s:${i}" class="${i === s ? 'on' : ''}"><b>${x.n}</b>${x.p}. ${x.d}</button>`).join('');
-  modal(`<h2>Tapınağı göm ve göç et</h2><p>Çember toprakla örtülür, klan yeni bir tepeye yürür. Yapılar ve bilgiler geride kalır; ata mirası seninle gelir. Rakipler her göçte güçlenir.</p><p><b>+${herGain()} miras puanı</b></p><div class="sites">${L()}</div><button class="btn go" data-a="go">Göç et</button>`, { s(i) { s = +i; MB.querySelector('.sites').innerHTML = L(); }, go() { const c = carryOver(); newGame(s, c); close(); begin(); menu('miras'); } });
+  modal(`<h2>Tapınağı göm ve göç et</h2><p>Çember toprakla örtülür, klan yeni bir tepeye yürür. Yapılar ve bilgiler geride kalır; ata mirası ve komşularla dostluğun seninle gelir. Rakipler her göçte güçlenir.</p><p><b>+${herGain()} miras puanı</b></p><div class="sites">${L()}</div><button class="btn go" data-a="go">Göç et</button>`, { s(i) { s = +i; MB.querySelector('.sites').innerHTML = L(); }, go() { const c = carryOver(); newGame(s, c); close(); begin(); menu('miras'); } });
+}
+// ---- dünya haritası ----
+const dn = { sec: null, ne: 'wood', ist: 'food', n: 2, muh: 0, ask: 4, tab: 'ker' };
+function dunya() {
+  if (!G.lit) return say('Önce ateşi yak. Komşular dumanını görünce yollar açılır.', 1);
+  if (dn.sec === G.site || dn.sec === null || !tanidik(dn.sec)) dn.sec = uzakSira()[0]; kervanAyar();
+  modal(`<h2>Taş Tepeler dünyası</h2><div class="vadi"><div><div id="dkay"><canvas id="dcv" role="img" aria-label="Bölge haritası. Vadiler aşağıdaki listeden de seçilebilir."></canvas></div><div class="tabs" id="dlist"></div><div id="dv"></div></div><div id="df"></div></div>`, {
+    v(i) { dn.sec = +i; kervanAyar(); dunyaPanel(); dunyaCizim(); }, tab(k) { dn.tab = k; dunyaPanel(); }, ne(k) { dn.ne = k; if (dn.ist === k) dn.ist = ''; dunyaPanel(); }, ist(k) { dn.ist = k; dunyaPanel(); },
+    art(k) { const [a, d] = k.split('_'); dn[a] = Math.max(a === 'muh' ? 0 : 1, dn[a] + +d); dunyaPanel(); },
+    git() { if (!err(dn.tab === 'ker' ? kervan(dn.sec, dn.ne, dn.ist, dn.n, dn.muh) : akinci(dn.sec, dn.ask))) { sfx('order'); dunyaPanel(); dunyaCizim(); } }, itt() { if (!err(ittifak(dn.sec))) { dunyaPanel(); dunyaCizim(); } }, geri(id) { geriCagir(+id); dunyaPanel(); dunyaCizim(); }
+  });
+  MB.classList.add('genis'); const cv = $('dcv'), k = $('dkay'), w = Math.max(640, k.clientWidth), q = Math.min(2, window.devicePixelRatio || 1); cv.style.width = w + 'px'; cv.width = Math.round(w * q); cv.height = Math.round(w * q * DH / DW); k.scrollLeft = VADI[G.site].x / DW * w - k.clientWidth / 2;
+  cv.onclick = e => { const r = cv.getBoundingClientRect(), v = dunyaVur((e.clientX - r.left) / r.width * DW, (e.clientY - r.top) / r.height * DH); if (v === null) return; if (v === G.site) return say('Burası senin vadin.'); if (!tanidik(v)) return say('Bu vadinin yolunu bilmiyorsun. Çağ atladıkça uzaklar açılır.'); sfx('click'); dn.sec = v; kervanAyar(); dunyaPanel(); dunyaCizim(); };
+  dunyaPanel(); dunyaCizim(); document.fonts?.ready.then(() => { if ($('dcv')) dunyaCizim(); });
+}
+const dunyaCizim = () => { if ($('dcv')) dunyaCiz($('dcv'), dn.sec, performance.now() / 1000); };
+setInterval(() => { if ($('dcv') && modalOpen && !calm) dunyaCizim(); }, 120);
+// öneri: onların istediğini götür, bolca verdiğini iste
+function kervanAyar() { const V = VADI[dn.sec]; dn.ne = V.al; dn.ist = G.w.c[dn.sec].r > -40 ? V.ver : ''; if (G.res[dn.ne] < YUK) { const o = ['food', 'wood', 'stone', 'flint'].filter(k => k !== V.ver).sort((a, b) => G.res[b] - G.res[a])[0]; dn.ne = o; } }
+function dunyaPanel() {
+  const v = dn.sec, V = vadi(v), c = G.w.c[v], mal = ['food', 'wood', 'stone', 'flint'], ad = k => RN[k].toLocaleLowerCase('tr'), sn = yolSure(v), sure = s => s >= 60 ? `${Math.round(s / 60 * 10) / 10} dakika`.replace('.', ',') : `${Math.round(s)} saniye`;
+  const isci = Math.max(0, bosIsci().length - 1), as = bosAsker(); dn.n = clamp(dn.n, 1, Math.max(1, Math.min(8, isci))); dn.muh = clamp(dn.muh, 0, Math.min(6, as.length)); dn.ask = clamp(dn.ask, 1, Math.max(1, as.length));
+  const say2 = (k, l, n, mx) => `<div class="adet"><span>${l}</span><button data-a="art:${k}_-1" aria-label="${l} azalt">−</button><b>${n}</b><button data-a="art:${k}_1" aria-label="${l} artır" ${n >= mx ? 'disabled' : ''}>+</button></div>`;
+  const sec = (a, L, s) => `<div class="mal">${L.map(k => `<button data-a="${a}:${k}" class="${k === s ? 'on' : ''}" aria-pressed="${k === s}">${k ? svg(k) + RN[k] : 'Hediye olsun'}</button>`).join('')}</div>`;
+  $('dlist').innerHTML = uzakSira().map(i => `<button data-a="v:${i}" class="${i === v ? 'on' : ''}" ${tanidik(i) ? '' : 'disabled'}>${tanidik(i) ? klanAdi(i) : '?'}</button>`).join('');
+  const yuk = dn.n * YUK, gel = takas(v, dn.ne, dn.ist, yuk), g = guc(as.slice(0, dn.ask)), r = Math.round(c.r);
+  const kr = `<p class="k">Ne götürelim?</p>${sec('ne', mal, dn.ne)}<p class="k">Karşılığında ne isteyelim?</p>${sec('ist', [...mal.filter(k => k !== dn.ne), ''], dn.ist)}<div class="adets">${say2('n', 'Taşıyıcı', dn.n, Math.min(8, isci))}${say2('muh', 'Muhafız', dn.muh, Math.min(6, as.length))}</div><p>${yuk} ${ad(dn.ne)} gider, ${dn.ist ? `yaklaşık <b>${gel} ${ad(dn.ist)}</b> gelir` : '<b>dostluk</b> artar'}. Gidiş dönüş ${sure(sn * 2)}.</p><button class="btn go" data-a="git" ${isci && G.res[dn.ne] >= yuk ? '' : 'disabled'}>${!isci ? 'Yeterli toplayıcı yok' : G.res[dn.ne] < yuk ? `${yuk} ${ad(dn.ne)} gerekli` : 'Kervanı yola çıkar'}</button>`;
+  const ak = c.al ? '<p>Müttefikine saldıramazsın.</p>' : `<div class="adets">${say2('ask', 'Savaşçı', dn.ask, as.length)}</div><p>Senin gücün ${g.toFixed(1).replace('.', ',')}, onlarınki yaklaşık ${Math.round(c.s)}. <b>${as.length ? tahmin(g, c.s) : 'Savaşçın yok'}</b></p><p>Kazanırsan ganimetle dönerler, ama dostluk 45 düşer ve komşuları da duyar. Onlar yoldayken ocağın savunmasız kalır. Gidiş dönüş ${sure(sn * 2)}.</p><button class="btn go" data-a="git" ${as.length ? '' : 'disabled'}>Akıncıları yola çıkar</button>`;
+  const yol = G.w.e.map(e => `<div class="row"><div><b>${e.k === 'dus' ? `${klanAdi(e.v)} akıncıları` : `${klanAdi(e.v)} ${e.k === 'ker' ? 'kervanı' : 'akını'}`}</b><span>${e.k === 'dus' ? `${e.a} düşman, ${sure(e.t1 - G.t)} sonra burada` : `${e.u.length} kişi, ${e.d ? 'dönüyor' : 'gidiyor'}, ${sure(Math.max(1, e.t1 - G.t))} kaldı`}</span></div>${e.k !== 'dus' && !e.d ? `<button data-a="geri:${e.id}">Geri çağır</button>` : ''}</div>`).join('');
+  $('dv').innerHTML = `<h3>${V.n}</h3><p>${V.p}. ${V.d}</p><p>Bol: <b>${ad(V.ver)}</b>. Arıyor: <b>${ad(V.al)}</b>.</p><div class="dost" role="img" aria-label="Dostluk ${r}"><i style="left:${(r + 100) / 2}%"></i></div><p><b>${tavir(c)}</b>, dostluk ${r}</p>${c.al ? '<p>Büyük akınlarda sana savaşçı yollar.</p>' : c.r >= 60 ? '<button class="btn go" data-a="itt">İttifak kur (150 yiyecek, 60 inanç)</button>' : '<p>Dostluk 60 olunca ittifak kurabilirsin.</p>'}`;
+  $('df').innerHTML = `<div class="tabs"><button data-a="tab:ker" class="${dn.tab === 'ker' ? 'on' : ''}">Kervan gönder</button><button data-a="tab:ak" class="${dn.tab === 'ak' ? 'on' : ''}">Akın yap</button></div>${dn.tab === 'ker' ? kr : ak}${yol ? `<h3>Yoldakiler</h3>${yol}` : ''}<p class="ver">Bu ekran açıkken oyun durur.</p>`;
 }
 // ---- beta: geri bildirim ve kayıt kodu ----
 let lastErr = ''; addEventListener('error', e => { if (e.message) lastErr = `${e.message} (${String(e.filename || '').split('/').pop().split('?')[0]}:${e.lineno})`.slice(0, 200); });
@@ -157,15 +217,15 @@ function codeIn() {
 function menu(tab = 'ayar') {
   const tabs = { ayar: 'Oyun', miras: 'Ata mirası', basari: 'Başarılar', yardim: 'Nasıl oynanır', geri: 'Geri bildirim', bilgi: 'Taşların hikâyesi' };
   const body = {
-    ayar: () => `<div class="row"><div><b>Ses</b><span>Davul, kaval ve ateş çıtırtısı</span></div><button data-a="snd">${snd.on ? 'Açık' : 'Kapalı'}</button></div><div class="row"><div><b>Boştakiler iş bulsun</b><span>Boş kalan toplayıcı en çok gereken kaynağa gider</span></div><button data-a="auto">${G.auto ? 'Açık' : 'Kapalı'}</button></div><div class="row"><div><b>Zorluk: ${DIFS[G.dif].n}</b><span>${DIFS[G.dif].d}</span></div><button data-a="dif">Değiştir</button></div><div class="row"><div><b>Kayıt</b><span>${esc(saveInfo)}</span></div><button data-a="save">Şimdi kaydet</button></div><div class="row"><div><b>Başka cihaza taşı</b><span>Kayıt kodunu kopyala, öbür cihazda yapıştır</span></div><button data-a="kod">Kayıt kodu</button></div><div class="row"><div><b>${SITES[G.site].n}, ${dayN()}. gün</b><span>${pillars()} dikilitaş, ${G.st.kill} av ve düşman, ${G.st.camps} yıkılan kamp, ${G.run} göç. En uzun: ${Math.max(G.best.day, dayN())} gün</span></div></div><div class="row"><div><b>Bu yerleşimi bırak</b><span>Aynı tepede baştan başlar, miras korunur</span></div><button data-a="reset">Baştan başla</button></div><p class="ver">Taş Tepeler ${VER}</p>`,
+    ayar: () => `<div class="row"><div><b>Müzik</b><span>Gündüz, gece ve akın için ayrı parça</span></div><button data-a="muz">${['Kapalı', 'Kısık', 'Açık'][mz.v]}</button></div><div class="row"><div><b>Sesler</b><span>Davul, vuruş ve ateş çıtırtısı</span></div><button data-a="snd">${snd.on ? 'Açık' : 'Kapalı'}</button></div><div class="row"><div><b>Boştakiler iş bulsun</b><span>Boş kalan toplayıcı en çok gereken kaynağa gider</span></div><button data-a="auto">${G.auto ? 'Açık' : 'Kapalı'}</button></div><div class="row"><div><b>Zorluk: ${DIFS[G.dif].n}</b><span>${DIFS[G.dif].d}</span></div><button data-a="dif">Değiştir</button></div><div class="row"><div><b>Kayıt</b><span>${esc(saveInfo)}</span></div><button data-a="save">Şimdi kaydet</button></div><div class="row"><div><b>Başka cihaza taşı</b><span>Kayıt kodunu kopyala, öbür cihazda yapıştır</span></div><button data-a="kod">Kayıt kodu</button></div><div class="row"><div><b>${SITES[G.site].n}, ${dayN()}. gün</b><span>${pillars()} dikilitaş, ${G.st.kill} av ve düşman, ${G.st.camps} yıkılan kamp, ${G.run} göç. En uzun: ${Math.max(G.best.day, dayN())} gün</span></div></div><div class="row"><div><b>Bu yerleşimi bırak</b><span>Aynı tepede baştan başlar, miras korunur</span></div><button data-a="reset">Baştan başla</button></div><p class="ver">Müzik: “Nomadic Sunset” Alexander Nakarada, “Ambient P: Desertland” Frank Nora, “Ancient Rite” Kevin MacLeod. FreePD arşivinden.</p><p class="ver">Taş Tepeler ${VER}</p>`,
     geri: () => `<p>Oyun beta aşamasında. Nerede takıldığını ya da neyin bozulduğunu yazarsan düzeltebiliriz.</p><a class="btn go" href="${esc(issueUrl())}" target="_blank" rel="noopener">GitHub’da form aç</a><p>Form GitHub hesabı ister ve herkese açıktır. Hesabın yoksa aşağıdaki bilgiyi kopyala, notunla birlikte sana linki gönderen kişiye yolla.</p><textarea id="inf" readonly rows="4" aria-label="Oyun bilgisi">${esc(info())}</textarea><button class="btn mid" data-a="cpi">Bilgiyi kopyala</button>`,
     miras: () => `<p>Harcanabilir puan: <b>${G.her}</b>. Puan, başarılardan ve tapınağı gömüp göçünce kazanılır (şimdi göçsen +${herGain()}).${canBury() ? '' : ' Göç için Tarım çağı ve 8 dikilitaş gerekli.'}</p>${canBury() ? '<button class="btn go" data-a="bury">Tapınağı göm ve göç et</button>' : ''}` + Object.entries(PERKS).map(([k, p]) => { const l = G.perks[k] || 0, m = l >= p.max; return `<div class="row"><div><b>${p.n}${l ? ' ' + l : ''}</b><span>${p.d}${['soy', 'azik', 'kor'].includes(k) ? ' (sonraki yerleşimde)' : ''}</span></div><button data-a="perk:${k}" ${m || G.her < perkCost(k) ? 'disabled' : ''}>${m ? 'Tamam' : perkCost(k) + ' puan'}</button></div>`; }).join(''),
     basari: () => `<p>${Object.keys(ACH).filter(k => G.ach[k]).length}/${Object.keys(ACH).length} tamam. Her başarı miras puanı verir; göçte ve yenilgide kaybolmaz.</p>` + Object.entries(ACH).map(([k, a]) => `<div class="row ${G.ach[k] ? '' : 'todo'}"><div><b>${a.n}</b><span>${a.d}</span></div><strong>${G.ach[k] ? 'Tamam' : '+' + a.p}</strong></div>`).join(''),
-    yardim: () => `<div class="row"><div><b>Mevsimler</b><span>Her gün bir mevsimdir. Dördüncü gün kış gelir: yabani yiyecek ve tarla yarı verir, ocak daha çok odun yakar. Sakin dışındaki zorluklarda klan kışın stoktan yer ve geceleri ışığın dışında üşür. Sonbaharda yiyecek ve odun biriktir.</span></div></div><div class="row"><div><b>Akınlar</b><span>Üçüncü akından sonra düşman birkaç yönden gelebilir; davullar çalınca yönleri küçük haritada kırmızı yanar. Yağmacılar ambara ve tarlaya, yıkıcılar sura ve kuleye saldırır.</span></div></div><div class="row"><div><b>Keşif</b><span>Karanlık bölgelerde mağara, pınar, obsidyen ocağı gibi yerler saklı. Bulunca parlar; yanına birini gönder, ödülünü al.</span></div></div><div class="row"><div><b>Fare</b><span>Sol tık seçer, sürükleyince alan seçer. Sağ tık emir verir: topla, saldır, kur, yürü. Tekerlek yakınlaştırır, orta tuş haritayı kaydırır. Çift tık ekrandaki aynı türü seçer.</span></div></div><div class="row"><div><b>Dokunmatik</b><span>Dokun ve seç, sonra hedefe dokun. Parmakla kaydır, iki parmakla yakınlaştır. “Alan seç” açıkken sürükleyerek grup seçilir.</span></div></div><div class="row"><div><b>Klavye</b><span>Ok tuşları haritayı kaydırır. Harfler paneldeki işlemlerdir. H ocağa döner, nokta boştaki toplayıcıyı, virgül savaşçıları seçer. Ctrl+1–9 grup kurar, 1–9 çağırır. Boşluk duraklatır.</span></div></div><div class="row"><div><b>Döngü</b><span>Ateşi yak, klanı büyüt, tapınağı kur, dikilitaşları dik, akınları püskürt. Sekiz taştan sonra tapınağı gömüp yeni bir tepeye göç et; ata mirasıyla daha güçlü başla. Kaynaklar yenilenir, oyunun sonu yoktur.</span></div></div>`,
+    yardim: () => `<div class="row"><div><b>Mevsimler</b><span>Her gün bir mevsimdir. Dördüncü gün kış gelir: yabani yiyecek ve tarla yarı verir, ocak daha çok odun yakar. Sakin dışındaki zorluklarda klan kışın stoktan yer ve geceleri ışığın dışında üşür. Sonbaharda yiyecek ve odun biriktir.</span></div></div><div class="row"><div><b>Akınlar</b><span>Üçüncü akından sonra düşman birkaç yönden gelebilir; davullar çalınca yönleri küçük haritada kırmızı yanar. Yağmacılar ambara ve tarlaya, yıkıcılar sura ve kuleye saldırır.</span></div></div><div class="row"><div><b>Dünya</b><span>“Dünya” düğmesi komşu vadileri gösterir. Kervanla mal değiştir, hediyeyle dost ol, dostluk 60 olunca ittifak kur: müttefikler akından önce savaşçı yollar. Komşuya akın ganimet getirir, ama öfkelenen klan öç almaya gelir. Çağ atladıkça uzak vadiler açılır.</span></div></div><div class="row"><div><b>Keşif</b><span>Karanlık bölgelerde mağara, pınar, obsidyen ocağı gibi yerler saklı. Bulunca parlar; yanına birini gönder, ödülünü al.</span></div></div><div class="row"><div><b>Fare</b><span>Sol tık seçer, sürükleyince alan seçer. Sağ tık emir verir: topla, saldır, kur, yürü. Tekerlek yakınlaştırır, orta tuş haritayı kaydırır. Çift tık ekrandaki aynı türü seçer.</span></div></div><div class="row"><div><b>Dokunmatik</b><span>Dokun ve seç, sonra hedefe dokun. Parmakla kaydır, iki parmakla yakınlaştır. “Alan seç” açıkken sürükleyerek grup seçilir.</span></div></div><div class="row"><div><b>Klavye</b><span>Ok tuşları haritayı kaydırır. Harfler paneldeki işlemlerdir. H ocağa döner, M dünya haritasını açar, nokta boştaki toplayıcıyı, virgül savaşçıları seçer. Ctrl+1–9 grup kurar, 1–9 çağırır. Boşluk duraklatır.</span></div></div><div class="row"><div><b>Döngü</b><span>Ateşi yak, klanı büyüt, tapınağı kur, dikilitaşları dik, akınları püskürt. Sekiz taştan sonra tapınağı gömüp yeni bir tepeye göç et; ata mirasıyla daha güçlü başla. Kaynaklar yenilenir, oyunun sonu yoktur.</span></div></div>`,
     bilgi: () => LORE.map(([a, b]) => `<div class="row"><div><b>${a}</b><span>${b}</span></div></div>`).join(''),
   };
   modal(`<h2>${tabs[tab]}</h2><div class="tabs">${Object.entries(tabs).map(([k, v]) => `<button data-a="tab:${k}" class="${k === tab ? 'on' : ''}">${v}</button>`).join('')}</div>${body[tab]()}`, {
-    tab: menu, kod: codeOut, cpi(v, b) { copy($('inf'), b); }, snd() { snd.on = !snd.on; store.set('tt-snd', snd.on ? '1' : '0'); menu('ayar'); }, auto() { G.auto = !G.auto; menu('ayar'); }, dif() { G.dif = (G.dif + 1) % 3; menu('ayar'); }, save() { persist(true).then(() => menu('ayar')); }, perk(k) { if (buyPerk(k)) sfx('good'); menu('miras'); }, bury,
+    tab: menu, kod: codeOut, cpi(v, b) { copy($('inf'), b); }, muz() { mz.v = (mz.v + 1) % 3; store.set('tt-muz', String(mz.v)); mzKilit(); menu('ayar'); }, snd() { snd.on = !snd.on; store.set('tt-snd', snd.on ? '1' : '0'); menu('ayar'); }, auto() { G.auto = !G.auto; menu('ayar'); }, dif() { G.dif = (G.dif + 1) % 3; menu('ayar'); }, save() { persist(true).then(() => menu('ayar')); }, perk(k) { if (buyPerk(k)) sfx('good'); menu('miras'); }, bury,
     reset(v, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Emin misin?'; return; } const c = carryOver(0, 0); newGame(G.site, c); close(); begin(); }
   });
   MB.querySelector('.tabs .on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -263,12 +323,12 @@ function hud() {
   $('sky').firstElementChild.style.setProperty('--p', tod() * 100 + '%'); const st = `${dayN()}. gün, ${season().n} · ${AGES[G.age].n}`; if ($('sky').lastElementChild.textContent !== st) $('sky').lastElementChild.textContent = st;
   const gd = guide(), q = quest(), [a, b] = q.p(), qs = gd ? `<div class="gd"><b>${gd.n}</b><span>${off ? how('Hedef ekran dışında, ok yönünde. Haritayı sürükle.', 'Hedef ekran dışında. Ok tuşlarıyla o yöne kaydır.') : gd.d()}</span><u><i style="width:${(G.tut + 1) / GUIDE.length * 100}%"></i></u><button data-g="1">${gd.end ? 'Tamam' : 'Rehberi kapat'}</button></div>` : `<b>${q.n}</b><span>${q.d}${b > 1 ? ` ${Math.max(0, Math.min(a, b)) | 0}/${b}` : ''}</span><u><i style="width:${clamp(a / b, 0, 1) * 100}%"></i></u>`; if ($('quest').dataset.s !== qs) { $('quest').innerHTML = qs; $('quest').dataset.s = qs; }
   $('msgs').style.top = W <= 760 ? $('quest').getBoundingClientRect().bottom + 12 + 'px' : '';
-  const n = G.units.filter(u => u.k === 'insan' && u.st === 'idle').length; $('bIdle').textContent = 'Boşta ' + n; $('bIdle').disabled = !n; $('bIdle').classList.toggle('on', n > 0); $('bAuto').classList.toggle('on', !!G.auto); $('bArmy').disabled = !G.units.some(u => u.team === 0 && U[u.k].mil);
+  const n = G.units.filter(u => u.k === 'insan' && u.st === 'idle').length; $('bIdle').textContent = 'Boşta ' + n; $('bIdle').disabled = !n; $('bIdle').classList.toggle('on', n > 0); $('bAuto').classList.toggle('on', !!G.auto); { const d = G.w.e.some(e => e.k === 'dus'), n = G.w.e.length; $('bDunya').textContent = n ? `Dünya ${n}` : 'Dünya'; $('bDunya').classList.toggle('teh', d); } $('bArmy').disabled = !G.units.some(u => u.team === 0 && U[u.k].mil);
   $('bPause').innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor">${paused ? '<path d="M6 4l14 8-14 8z"/>' : '<path d="M5 4h5v16H5zM14 4h5v16h-5z"/>'}</svg>`; $('bPause').classList.toggle('on', paused);
 }
 const setPause = v => { paused = v; hud(); if (v) say('Duraklatıldı. Emir vermeye devam edebilirsin.', 0, 1800); };
 $('bPause').onclick = () => setPause(!paused); $('bSpeed').onclick = () => { speed = speed === 3 ? 1 : speed + 1; $('bSpeed').textContent = speed + '×'; $('bSpeed').classList.toggle('on', speed > 1); };
-$('bMenu').onclick = () => menu(); let idleI = 0;
+$('bDunya').onclick = dunya; $('bMenu').onclick = () => menu(); let idleI = 0;
 function nextIdle() { const a = G.units.filter(u => u.k === 'insan' && u.st === 'idle'); if (!a.length) return; const u = a[idleI++ % a.length]; select([u.id]); go(u.x, u.y); }
 const army = () => { const a = G.units.filter(u => u.team === 0 && U[u.k].mil); if (a.length) select(a.map(u => u.id)); };
 $('bIdle').onclick = nextIdle; $('bAuto').onclick = () => { G.auto = !G.auto; hud(); say(G.auto ? 'Boştakiler kendiliğinden işe gidecek' : 'Boştakiler senden emir bekleyecek', 0, 2200); }; $('bArmy').onclick = army; $('bBox').onclick = () => { boxMode = !boxMode; $('bBox').classList.toggle('on', boxMode); };
@@ -340,7 +400,7 @@ addEventListener('keydown', e => {
   if (k.startsWith('arrow')) { keys.add(k); e.preventDefault(); return; }
   if (/^[1-9]$/.test(k)) { e.preventDefault(); if (e.ctrlKey || e.metaKey) { groups[k] = [...ui.sel]; say(k + '. grup kuruldu', 0, 1200); } else if (groups[k]) { const g = groups[k].filter(i => G.by.has(i)); if (g.length) select(g); } return; }
   if (e.ctrlKey || e.metaKey || e.repeat) return;
-  if (k === ' ') { e.preventDefault(); setPause(!paused); } else if (k === 'escape') { if (placing) cancelPlace(); else select([]); } else if (k === 'h') { const o = G.blds.find(b => b.k === 'ocak'); select([o.id]); go(HX + .5, HY + .5); } else if (k === '.') nextIdle(); else if (k === ',') army();
+  if (k === ' ') { e.preventDefault(); setPause(!paused); } else if (k === 'escape') { if (placing) cancelPlace(); else select([]); } else if (k === 'h') { const o = G.blds.find(b => b.k === 'ocak'); select([o.id]); go(HX + .5, HY + .5); } else if (k === '.') nextIdle(); else if (k === ',') army(); else if (k === 'm') dunya();
   else { const i = KEYS.indexOf(k); if (i >= 0) act(i, $('acts').children[i]); }
 });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
@@ -390,5 +450,5 @@ function boot(d) {
 }
 if (hot?.ready) hot.ready(boot); else boot(hot?.data);
 $('ver').textContent = 'Beta ' + VER.replace('-beta', '');
-window.__tt = { encode, decode, info, ui, select, start, toScr, tap, go, get G() { return G; } };
+window.__tt = { mz, encode, decode, info, ui, select, start, toScr, tap, go, get G() { return G; } };
 }

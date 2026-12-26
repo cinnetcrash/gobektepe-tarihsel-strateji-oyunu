@@ -171,9 +171,12 @@ const ACH = {
   cember: { n: 'Tam çember', d: 'On iki dikilitaşı dik', p: 4, t: () => pillars() >= 12 },
   on: { n: 'On gün', d: 'Bir yerleşimde 10. güne ulaş', p: 2, t: () => dayN() >= 10 },
   goc: { n: 'Göç yolu', d: 'Tapınağı göm ve göç et', p: 2, t: () => G.run >= 1 },
+  kervan: { n: 'Obsidyen yolu', d: 'Beş kervanı komşu vadilere ulaştır', p: 2, t: () => G.w.tic >= 5 },
+  ittifak: { n: 'Aynı ateşin başında', d: 'Bir komşuyla ittifak kur', p: 3, t: () => G.w.c.some((c, i) => i !== G.site && c.al) },
+  akin: { n: 'Uzak davullar', d: 'Komşu vadiye yaptığın bir akını kazan', p: 2, t: () => G.w.zafer > 0 },
   yedi: { n: 'Yedi tepe', d: 'Yedi kez göç et', p: 10, t: () => G.run >= 7 },
 };
 
 // Sürüm: index.html içindeki ?v= değerleriyle aynı olmalı
-const VER = '0.10.0-beta';
+const VER = '0.11.0-beta';
 const REPO = 'https://github.com/cinnetcrash/gobektepe-tarihsel-strateji-oyunu';

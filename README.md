@@ -80,6 +80,16 @@ Haritanın karanlık bölgelerinde mağara, ata mezarı, şifalı pınar, obsidy
 
 Sakin, Dengeli ve Çetin olmak üzere üç zorluk var; oyun sırasında menüden değiştirebilirsin. Sakin'de akınlar tek yönden gelir. Dengeli'de üçüncü akından sonra iki, Çetin'de yedinciden sonra üç yöne kadar çıkar. Yağmacılar ambara ve tarlaya, dördüncü akından sonra katılan yıkıcılar sura ve kuleye saldırır. 15 başarının her biri miras puanı verir. Başarılar göçte ve yenilgide kaybolmaz.
 
+## Dünya haritası
+
+"Dünya" düğmesi (ya da M) Akdeniz'den Batman'a uzanan haritayı açar. Üstünde seninki dışında on bir vadi var; en yakın birkaçını ateşi yakınca tanırsın, uzaktakiler çağ atladıkça açılır. Komşular şimdilik bilgisayarın yönettiği klanlar.
+
+- **Kervan:** Her klanın bol bir malı ve aradığı bir mal var. Aradığını götürüp bolca verdiğini istersen kârlı çıkarsın. Karşılık istemezsen hediye olur ve dostluk daha çok artar. Düşman klanların yanından geçen kervan pusuya düşebilir; muhafız ekle.
+- **İttifak:** Dostluk 60 olunca 150 yiyecek ve 60 inançla kurulur. Müttefikler büyük akınlardan önce savaşçı yollar.
+- **Akın:** Savaşçılarını komşuya yolla. Güç karşılaştırması gönderirken görünür. Ganimet getirir, dostluğu bozar; düşman olan klan öç almak için yola çıkar.
+
+Yoldaki insanlar dönene kadar vadide yoktur. Göç edince dünya ve dostluklar seninle kalır.
+
 ## Yerleşimler
 
 Göbeklitepe, Karahantepe, Sayburç, Nevali Çori, Çayönü, Aşıklı Höyük ve Çatalhöyük. Her birinin su, orman, taş ve av dengesi farklıdır. Harita her yeni oyunda baştan üretilir.
@@ -102,8 +112,11 @@ Sıradaki adımlar: [yol haritası](docs/yol-haritasi.md).
 |---|---|
 | `index.html` | Sayfa ve stiller |
 | `data.js` | Çağlar, birimler, yapılar, araştırmalar, yerleşimler, mevsimler, başarılar |
+| `dunya.js` | Dünya haritasının kuralları: komşu klanlar, kervan, akın, ittifak |
 | `sim.js` | Oyun kuralları, harita üretimi, yol bulma, kayıt |
-| `render.js` | Bütün çizimler |
+| `render.js` | Vadinin bütün çizimleri |
+| `harita.js` | Dünya haritasının çizimi |
+| `muzik/` | Üç müzik parçası ve [kaynakları](muzik/KAYNAK.md) |
 | `ui.js` | Kontroller, paneller, ses |
 
 Sürüm numarası `data.js` içindeki `VER` değeridir. Değiştirince `index.html` içindeki `?v=` değerlerini de aynı yap; tarayıcılar böylece yeni dosyaları alır.
