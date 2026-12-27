@@ -155,6 +155,8 @@ Sıradaki adımlar: [yol haritası](docs/yol-haritasi.md).
 | `uretim.js` | Kiler, su, atölyeler, sofra ve mutluluk |
 | `sim.js` | Oyun kuralları, harita üretimi, yol bulma, kayıt |
 | `render.js` | Vadinin bütün çizimleri |
+| `gorsel.js`, `gorsel/` | Üç boyutlu modellerden çekilmiş görseller ve onları yükleyen kod |
+| `araclar/gorsel/` | O modelleri kuran Blender betikleri |
 | `yapi.js` | Ev kademeleri, stok alanı, atölyeler ve ateş çatısı çizimleri |
 | `harita.js` | Dünya haritasının çizimi |
 | `muzik/` | Üç müzik parçası ve [kaynakları](muzik/KAYNAK.md) |
@@ -163,4 +165,4 @@ Sıradaki adımlar: [yol haritası](docs/yol-haritasi.md).
 
 Sürüm numarası `data.js` içindeki `VER` değeridir. Değiştirince `index.html` içindeki `?v=` değerlerini de aynı yap; tarayıcılar böylece yeni dosyaları alır.
 
-Oyun saf JavaScript ve Canvas ile yazıldı; görseller kodla üretilir. Dışarıdan yalnızca Google Fonts yazı tipleri yüklenir.
+Oyun saf JavaScript ve Canvas ile yazıldı; görseller `araclar/gorsel` içindeki betiklerle Blender'da modellenip çizildi (insan bedeni: MakeHuman, CC0). Görseller yüklenemezse oyun kodla çizilen eski görünümle sürer. Dışarıdan yalnızca Google Fonts yazı tipleri yüklenir.

@@ -17,6 +17,7 @@ Aynı haritada canlı savaş seçilmedi: oyun motoru tek oyuncuya göre yazıld�
 6. **0.15 yeni çağlar ve atlar (bitti).** Bakırdan sonra Tunç, Demir, Kale ve sınırsız altın çağ. Çağla gelişen sur, kapı ve kule; ahır ve atlılar; ölenler beş saniye yerde kalır.
 7. **0.16 büyük harita ve yeni insanlar (bitti).** Vadi alanı iki kat. İnsanlar eklemli çizilir: yüz, arkadan görünüş, kadın ve erkek, gerçek yürüme, çalışma ve vuruş hareketleri.
 8. **0.17 kiler ve üretim (bitti).** Stok alanı, un, ekmek, şarap, et ve balık; dereden su; mutluluk; mızrak ve ok yapımı; çatılı ocak ve ikinci ateş; çağla gelişen evler; daha kısa günler; gerçek ses kayıtları.
+9. **0.18 gerçekçi görseller (beta).** Bütün yapılar, bitkiler, insanlar ve hayvanlar üç boyutlu modellerden çizildi; sekiz yöne bakan birimler, gerçekçi ateş ve su, yeni zemin, yeni giriş ekranı.
 
 ## Kurallar
 
