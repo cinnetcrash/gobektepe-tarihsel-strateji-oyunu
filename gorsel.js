@@ -21,7 +21,8 @@ function gzKes(k, sert) {
 }
 // yapı ve doğa; K kışın * ile biter
 function gzAl(K) {
-  K = K.replace(/^(bahce1|elma1)[03]/, '$11'); if (GS.has(K)) return gzKes(K, true); if (!K.endsWith('*')) return null;
+  K = K.replace(/^(bahce|elma)10/, (_, a) => a + '11').replace(/^(bahce|elma)13/, (_, a) => a + '03');   // kışın meyve olmaz
+  if (GS.has(K)) return gzKes(K, true); if (!K.endsWith('*')) return null;
   gzYukle('kis'); const k = K.slice(0, -1); return GS.has(k) ? gzKes(k, true) : null;
 }
 // ---- birimler: 5 yön çizili, öteki 3'ü aynalanır ----
@@ -72,27 +73,34 @@ const zemYol = () => {   // görünen parça kadar çizmek için ZPR karoluk blo
 const ZEM = {};
 function gzZemin(c, x0, x1, y0, y1, kar) {
   if (!GS.has('cim')) return false; if (!zemP) zemYol(); const m = new DOMMatrix([1 / 3, 0, 0, 1 / 3, 0, 0]);
-  if (QL) { if (!benP) benP = c.createPattern(gzKes('benek').c, 'repeat'); benP.setTransform(m); c.globalAlpha = kar ? .4 : .7; c.fillStyle = benP; c.beginPath(); c.moveTo(0, 0); c.lineTo(N * TW, N * TH); c.lineTo(0, 2 * N * TH); c.lineTo(-N * TW, N * TH); c.fill(); }
-  for (const [a, b, d, e, P] of zemP) if (b > x0 && a < x1 && e > y0 && d < y1) for (const t in P) { let q = ZEM[t]; if (!q) q = ZEM[t] = c.createPattern(gzKes(t).c, 'repeat'); q.setTransform(m); c.globalAlpha = kar ? .35 : .85; c.fillStyle = q; c.fill(P[t]); }
+  if (QL) { if (!benP) benP = c.createPattern(gzKes('benek').c, 'repeat'); benP.setTransform(m); c.globalAlpha = kar ? .3 : .7; c.fillStyle = benP; c.beginPath(); c.moveTo(0, 0); c.lineTo(N * TW, N * TH); c.lineTo(0, 2 * N * TH); c.lineTo(-N * TW, N * TH); c.fill(); }
+  for (const [a, b, d, e, P] of zemP) if (b > x0 && a < x1 && e > y0 && d < y1) for (const t in P) { let q = ZEM[t]; if (!q) q = ZEM[t] = c.createPattern(gzKes(t).c, 'repeat'); q.setTransform(m); c.globalAlpha = kar ? .2 : .85; c.fillStyle = q; c.fill(P[t]); }
   c.globalAlpha = 1; return true;
 }
 let alevC = null, suP = null;
 function gzAlev(c, x, y, s, t) {   // 20 karelik gerçekçi alev; iki kare arası yumuşak geçiş
-  if (!alevC) alevC = gzKes('alev').c; const w = 150, h = 210, f = t * 15 % 20, i = f | 0, a = c.globalAlpha, W = 32 * s, H = 45 * s;
-  for (const [j, k] of [[i, 1], [(i + 1) % 20, f - i]]) { c.globalAlpha = a * k; c.drawImage(alevC, j * w, 0, w, h, x - W / 2, y - H + 4 * s, W, H); } c.globalAlpha = a;
+  if (!alevC) { const A = gzKes('alev').c; alevC = [1, .5].map(k => Array.from({ length: 20 }, (_, i) => { const m = mk(150 * k, 210 * k), g = m.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(A, i * 150, 0, 150, 210, 0, 0, 150 * k, 210 * k); return m; })); }
+  const f = t * 15 % 20, i = f | 0, a = c.globalAlpha, W = 32 * s, H = 45 * s, L = alevC[W * c.getTransform().a < 80 ? 1 : 0], X = x - W / 2, Y = y - H + 4 * s;
+  c.drawImage(L[i], X, Y, W, H); if (QL > 1) { c.globalAlpha = a * (f - i); c.drawImage(L[(i + 1) % 20], X, Y, W, H); c.globalAlpha = a; }
 }
-function gzSu(c, t) {   // iki yönden kayan ışıltılı dalga
-  if (!suP) suP = c.createPattern(gzKes('dalga').c, 'repeat'); const v = calm ? 0 : t;
-  for (const [k, vx, vy, a] of [[.42, 7, 3, .55], [.29, -5, 3.5, .45]]) { suP.setTransform(new DOMMatrix([k, 0, 0, k / 2, v * vx, v * vy])); c.globalAlpha = a; c.fillStyle = suP; c.fill(waterP); c.strokeStyle = suP; c.lineCap = c.lineJoin = 'round'; for (const { yol, w } of DERE) { c.lineWidth = w * TW * 1.5; c.stroke(yol); } } c.globalAlpha = 1;
+let suK = '', suD = null, suF = null, suG = null;
+function gzSu(c, t) {   // iki yönden kayan ışıltılı dalga; yalnız görünen su çizilir
+  if (!suP) suP = c.createPattern(gzKes('dalga').c, 'repeat'); const v = calm ? 0 : t, B = 160, x0 = Math.floor((cam.x - W / 2 / cam.z) / B) * B - 64, x1 = Math.ceil((cam.x + W / 2 / cam.z) / B) * B + 64, y0 = Math.floor((cam.y - H / 2 / cam.z) / B) * B - 64, y1 = Math.ceil((cam.y + H / 2 / cam.z) / B) * B + 64, K = [x0, x1, y0, y1].join();
+  if (K !== suK || suG !== waterP) {
+    suK = K; suG = waterP; suF = waterT.some(([x, y]) => { const [a, b] = iso(x, y); return a > x0 && a < x1 && b > y0 && b < y1; });
+    suD = DERE.map(({ par, w }) => { const p = new Path2D(); let n = 0, q = [NaN]; for (const [a, b, e, f] of par) if (Math.max(a, e) > x0 && Math.min(a, e) < x1 && Math.max(b, f) > y0 && Math.min(b, f) < y1) { if (q[0] !== a || q[1] !== b) p.moveTo(a, b); p.lineTo(e, f); q = [e, f]; n++; } return n && [p, w]; }).filter(Boolean);
+  }
+  if (!suF && !suD.length) return;
+  for (const [k, vx, vy, a] of QL > 1 ? [[.42, 7, 3, .55], [.29, -5, 3.5, .45]] : [[.42, 7, 3, .7]]) { suP.setTransform(new DOMMatrix([k, 0, 0, k / 2, v * vx, v * vy])); c.globalAlpha = a; c.fillStyle = suP; if (suF) c.fill(waterP); c.strokeStyle = suP; c.lineCap = c.lineJoin = 'round'; for (const [yol, w] of suD) { c.lineWidth = w * TW * 1.5; c.stroke(yol); } } c.globalAlpha = 1;
 }
 // ---- giriş tablosu: çizilmiş sahne (saydam gökyüzü) + canlı ateş, duman ve kıvılcım ----
 const TABLO = new Image(); let tabloVar = false; TABLO.onload = () => { tabloVar = true; titC = null; }; TABLO.src = 'gorsel/baslik.webp?v=' + VER;
-const tabloYer = (w, h) => { const k = Math.max(w / 2400, h * .84 / 1350); return [k, (w - 2400 * k) / 2, h - 1350 * k]; };
+const tabloYer = (w, h) => { const d = (w / DPR > 700 ? 40 : 136) * DPR, k = Math.max(w / 2400, (h - d) * .86 / 1350); return [k, (w - 2400 * k) / 2, h - d - 1350 * k]; };   // altta düğmelere yer kalır
 function gzTablo(c, w, h, t) {
   const [k, x0, y0] = tabloYer(w, h);
   if (cvYeni(c.canvas, w, h)) { const o = titC.getContext('2d'), uf = y0 + 330 * k, sx = Math.min(w * .82, x0 + 1750 * k), g = o.createLinearGradient(0, 0, 0, uf); for (const [a, b] of [[0, '#1c1436'], [.35, '#4a2350'], [.65, '#a2404a'], [.85, '#e57a45'], [1, '#ffc27a']]) g.addColorStop(a, b); o.fillStyle = g; o.fillRect(0, 0, w, h);
     const q = rng(7); for (let i = 0; i < 26; i++) { const x = q() * w, y = uf * (.25 + q() * .65), W = (120 + q() * 420) * k; ell(o, `rgba(${i % 2 ? '255,176,120' : '96,36,70'},.13)`, x, y, W, (6 + q() * 13) * k); }
-    o.save(); o.globalCompositeOperation = 'lighter'; const s = o.createRadialGradient(sx, uf, 0, sx, uf, 900 * k); s.addColorStop(0, 'rgba(255,196,110,.9)'); s.addColorStop(.25, 'rgba(255,130,60,.35)'); s.addColorStop(1, 'rgba(255,90,40,0)'); o.fillStyle = s; o.fillRect(0, 0, w, h); o.restore(); o.imageSmoothingQuality = 'high'; o.drawImage(TABLO, x0, y0, 2400 * k, 1350 * k);
+    o.save(); o.globalCompositeOperation = 'lighter'; const s = o.createRadialGradient(sx, uf, 0, sx, uf, 900 * k); s.addColorStop(0, 'rgba(255,196,110,.9)'); s.addColorStop(.25, 'rgba(255,130,60,.35)'); s.addColorStop(1, 'rgba(255,90,40,0)'); o.fillStyle = s; o.fillRect(0, 0, w, h); o.restore(); o.imageSmoothingQuality = 'high'; o.drawImage(TABLO, x0, y0, 2400 * k, 1350 * k); const ya = y0 + 1350 * k; o.save(); o.beginPath(); o.rect(0, ya - 1, w, h - ya + 2); o.clip(); o.translate(0, 2 * ya - 2); o.scale(1, -1); o.drawImage(TABLO, x0, y0, 2400 * k, 1350 * k); o.restore(); const gb = o.createLinearGradient(0, ya - 90 * k, 0, h); gb.addColorStop(0, 'rgba(30,11,12,0)'); gb.addColorStop(1, 'rgba(30,11,12,.92)'); o.fillStyle = gb; o.fillRect(0, ya - 90 * k, w, h - ya + 90 * k);
     const v = o.createRadialGradient(w / 2, h * .6, Math.min(w, h) * .45, w / 2, h * .6, Math.max(w, h) * .8); v.addColorStop(0, 'rgba(20,6,16,0)'); v.addColorStop(1, 'rgba(20,6,16,.6)'); o.fillStyle = v; o.fillRect(0, 0, w, h); }
   c.drawImage(titC, 0, 0); const fx = x0 + 1200 * k, fy = y0 + 1192 * k, n = calm ? 1 : .88 + Math.sin(t * 7) * .06 + Math.sin(t * 12.3) * .05;
   for (let i = 0; i < 40; i++) { const x = (i * 397 % 997) / 997 * w, y = Math.pow((i * 211 % 409) / 409, 1.6) * (y0 + 150 * k), a = calm ? .5 : .5 + Math.sin(t * (1 + i % 4 * .5) + i) * .4; ell(c, `rgba(255,238,206,${a * .7})`, x, y, (1 + i % 3 * .6) * 1.7 * k, (1 + i % 3 * .6) * 1.7 * k); }

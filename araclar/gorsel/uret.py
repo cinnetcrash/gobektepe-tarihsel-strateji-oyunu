@@ -68,7 +68,7 @@ def ciz(grup, i=0, n=1, yalniz=None):
 def oku(k):
     f = dosya(k); w, h, ox, oy, tm = json.load(open(f + '.json')); m = Image.open(f + '.png').convert('RGBA')
     if tm:
-        g = np.asarray(Image.open(f + '_g.png').convert('RGBA').resize(m.size, Image.BICUBIC)).astype(float); a = np.clip(g[..., 3] / 255 * 1.0, 0, .55); a = np.where(a < .02, 0, a); z = np.zeros(g.shape, 'u1'); z[..., 0], z[..., 1], z[..., 2] = 34, 22, 14; z[..., 3] = a * 255; alt = Image.fromarray(z); ana = np.asarray(m); alt.alpha_composite(m); m = alt
+        g = np.asarray(Image.open(f + '_g.png').convert('RGBA').resize(m.size, Image.BICUBIC)).astype(float); a = np.clip(g[..., 3] / 255 * 1.0, 0, .55); h_, w_ = a.shape; ky = np.minimum(np.arange(h_), np.arange(h_)[::-1])[:, None]; kx = np.minimum(np.arange(w_), np.arange(w_)[::-1])[None]; a = np.clip(a - .035, 0, 1) * np.clip(np.minimum(ky, kx) / (12 * K3), 0, 1); a = np.where(a < .008, 0, a); z = np.zeros(g.shape, 'u1'); z[..., 0], z[..., 1], z[..., 2] = 34, 22, 14; z[..., 3] = a * 255; alt = Image.fromarray(z); ana = np.asarray(m); alt.alpha_composite(m); m = alt
     q = np.asarray(m)[..., 3] > 3
     if not q.any(): return None
     y, x = np.where(q.any(1))[0], np.where(q.any(0))[0]; x0, y0, x1, y1 = x[0], y[0], x[-1] + 1, y[-1] + 1; return m.crop((x0, y0, x1, y1)), round(ox * K3 - x0, 1), round(oy * K3 - y0, 1)
