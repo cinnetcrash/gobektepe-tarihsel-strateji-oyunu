@@ -39,8 +39,8 @@ Giriş ekranında "Arkadaşlarınla oyna" ya da "Bilgisayar klanlarına karşı"
 | Seç | Sol tık | Dokun |
 | Grup seç | Sürükle | "Alan seç" açıkken sürükle |
 | Aynı türü seç | Çift tık | Çift dokun |
-| Emir ver | Sağ tık | Seçtikten sonra hedefe dokun |
-| Eve gir | Kulübeye sağ tık veya "Eve gir" | Kulübeye dokun veya "Eve gir" |
+| Emir ver | Sağ tık | Hedefe basılı tut ya da “Gönder”e basıp hedefe dokun (tek dokunuş yalnız seçer) |
+| Eve gir | Kulübeye sağ tık veya "Eve gir" | Kulübeye basılı tut veya "Eve gir" |
 | Evden çıkar | Kulübeyi seç, "Dışarı çıkar" | Aynı |
 | Haritayı kaydır | Ok tuşları veya orta tuşla sürükle | Parmakla sürükle |
 | Yakınlaştır | Tekerlek | İki parmak |
@@ -123,7 +123,7 @@ Klan sürekli yer ve içer. Sofrada ne kadar çok çeşit varsa klan o kadar mut
 
 ## Mevsimler ve keşif
 
-Her oyun günü bir mevsimdir ve her dördüncü gün kış gelir. Kışın yabani yiyecek ve tarla yarı verir, ocak iki kat odun yakar, kurtlar çoğalır. Klan kışın stoktan daha çok yer; geceleri ışığın dışında kalanlar üşür ve can kaybeder, ama bundan ölmez. Sonbaharda stok yapmak gerekir.
+Üstteki takvim ay ve yıl gösterir. Bir gündüz ve gece bir mevsim, yani üç ay sürer; kış Aralık'ta gelir. Kışın yabani yiyecek ve tarla yarı verir, ocak iki kat odun yakar, kurtlar çoğalır. Klan kışın stoktan daha çok yer; geceleri ışığın dışında kalanlar üşür ve can kaybeder, ama bundan ölmez. Sonbaharda stok yapmak gerekir.
 
 Yağmur, toz, sis ve tipi yalnız görüntüdür.
 

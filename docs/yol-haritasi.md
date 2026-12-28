@@ -22,7 +22,8 @@ Hedef: vadin daha büyük bir dünyanın parçası olsun, başka oyuncular komş
 12. **0.21 birlikte bilgisayara karşı (bitti).** Canlı maçta oyuncular aynı takımda, bilgisayar klanları karşıda. Odada her klanın takımı değiştirilebilir.
 13. **0.22 sekiz klan (bitti).** Büyük vadi, sekiz başlangıç yeri, dört yeni renk, sekiz kişilik oda. Kare hızı klan sayısıyla düşmez; kuranın bilgisayarındaki hesap yükü dört klana göre iki üç katıdır.
 14. **0.23 yerinde gömme (bitti).** Göç kalktı; tapınak aynı vadide gömülüp höyük olur, oyun sürer. 76 gerçek ses kaydı, uzaklık ve yankı; ayrıntılı giriş sayfası ve tepe seçimi; yarı boy yapı menüsü.
-15. **0.24 on beş çağ (beta).** Klasik çağdan 2000'lere altı yeni çağ; her birinin mimarisi, birlikleri ve giysileri ayrı. Okul ve kuşatma atölyesi, on yedi buluş, balistadan tanka ağır silahlar. Dağlar, üç adımda yükselen yapılar, işine yakın duran işçiler, savaşa ileri çağdan başlama. Tek kişilik oyun kalktı.
+15. **0.24 on beş çağ (bitti).** Klasik çağdan 2000'lere altı yeni çağ; her birinin mimarisi, birlikleri ve giysileri ayrı. Okul ve kuşatma atölyesi, on yedi buluş, balistadan tanka ağır silahlar. Dağlar, üç adımda yükselen yapılar, işine yakın duran işçiler, savaşa ileri çağdan başlama. Tek kişilik oyun kalktı.
+16. **0.25 telefon (beta).** İnce üst çubuk, ay ve yıl takvimi, küçük uyarılar. Dokunmak yalnız seçer; emir basılı tutarak ya da "Gönder" düğmesiyle verilir.
 
 ## Kurallar
 
