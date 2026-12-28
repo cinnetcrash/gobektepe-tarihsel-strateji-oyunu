@@ -4,7 +4,9 @@ Göbeklitepe'de geçen, tarayıcıda oynanan izometrik bir gerçek zamanlı stra
 
 Önce ateşi yakar, sonra kampını büyütür, dikilitaşları diker ve akınlara karşı koyarsın. Oyunun sonu yok: tapınağı gömüp yeni bir tepeye göçer, ata mirasınla yeniden başlarsın.
 
-Oyun Türkçe ve tek kişilik. Bilgisayarda ve telefonda çalışır.
+İkinci bir oyun biçimi de var: klan savaşında aynı vadide bir ila üç bilgisayar klanına karşı oynar, savaşı kazanır ya da kaybedersin.
+
+Oyun Türkçe. Bilgisayarda ve telefonda çalışır.
 
 ## Beta
 
@@ -56,6 +58,18 @@ Klavye kısayolları:
 - `Ctrl` + `1`–`9`: grup kur, `1`–`9`: grubu çağır
 - `Esc`: seçimi ya da yerleştirmeyi iptal et
 - Paneldeki harfler: o düğmenin işlemi
+
+## Klan savaşı
+
+Giriş ekranındaki "Klan savaşı" düğmesi ayrı bir oyun açar; sonsuz oyunun kaydına dokunmaz. Rakip sayısını (1-3), zorluğunu (Kolay, Orta, Zor), vadiyi ve üç rakipte istersen ikiye iki takımı seçersin.
+
+- Her klan vadinin bir köşesinde altı kişi ve yanan bir ocakla başlar. Bilgisayar klanları da senin gibi toplar, kurar, çağ atlar ve saldırır.
+- **Kazanmak için** rakip ocakları söndür ya da on iki dikilitaşı dikip tapınağını beş dakika koru. Geri sayım başlayınca tapınağın yeri herkese görünür.
+- Çember çağla büyür: Dikilitaş çağında 4 taş, sonraki her çağda 2 taş daha.
+- Ocağı sönen klan dağılır, ambarının üçte biri yıkana kalır. Ambara ya da stok alanına vuran savaşçı malın bir kısmını kendi klanına taşır.
+- Kapıdan yalnız sahibi ve müttefikleri geçer.
+- Yapılar, birimlerin giysisi ve ayaklarındaki halka klanın rengindedir. Sol üstteki listeden bir klana dokununca bildiğin ocağına gidersin.
+- Akıncı kampı, dünya haritası, görevler ve göç bu oyunda yoktur. Savaş tarayıcıda kendi kaydıyla bekler.
 
 ## Çağlar
 
@@ -152,6 +166,7 @@ Sıradaki adımlar: [yol haritası](docs/yol-haritasi.md).
 | `dunya.js` | Dünya haritasının kuralları: komşu klanlar, kervan, akın, ittifak |
 | `cevrimici.js`, `sunucu.js` | Gerçek oyuncularla bağlantı ve sunucu adresi |
 | `sunucu/kur.sql` | Sunucunun tabloları ve kuralları |
+| `savas.js` | Klan savaşı: ortak harita, bilgisayar klanlarının aklı, kazanma kuralları, kayıt |
 | `uretim.js` | Kiler, su, atölyeler, sofra ve mutluluk |
 | `sim.js` | Oyun kuralları, harita üretimi, yol bulma, kayıt |
 | `render.js` | Vadinin bütün çizimleri |
