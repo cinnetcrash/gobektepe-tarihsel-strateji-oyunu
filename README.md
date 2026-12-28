@@ -4,7 +4,7 @@ Göbeklitepe'de geçen, tarayıcıda oynanan izometrik bir gerçek zamanlı stra
 
 Önce ateşi yakar, sonra kampını büyütür, dikilitaşları diker ve akınlara karşı koyarsın. Oyunun sonu yok: tapınağı gömüp yeni bir tepeye göçer, ata mirasınla yeniden başlarsın.
 
-İkinci bir oyun biçimi de var: klan savaşında aynı vadide bir ila üç klana karşı oynar, savaşı kazanır ya da kaybedersin. Rakiplerin bilgisayar da olabilir, bağlantı yolladığın arkadaşların da.
+İkinci bir oyun biçimi de var: klan savaşında aynı vadide bir ila yedi klana karşı oynar, savaşı kazanır ya da kaybedersin. Rakiplerin bilgisayar da olabilir, bağlantı yolladığın arkadaşların da.
 
 Oyun Türkçe. Bilgisayarda ve telefonda çalışır.
 
@@ -61,7 +61,7 @@ Klavye kısayolları:
 
 ## Canlı maç
 
-Klan savaşını kurarken "Arkadaşlarla"yı seçersen bir oda açılır ve bir bağlantı çıkar. Bağlantıyı açan herkes boş bir klana oturur; en çok dört kişi oynar, boş kalan klanları bilgisayar yönetir.
+Klan savaşını kurarken "Arkadaşlarla"yı seçersen bir oda açılır ve bir bağlantı çıkar. Bağlantıyı açan herkes boş bir klana oturur; en çok sekiz kişi oynar, boş kalan klanları bilgisayar yönetir.
 
 - Oyunu kuranın bilgisayarı yürütür. Kuran çıkarsa savaş durur; "Klan savaşına dön" deyince aynı bağlantıyla kaldığı yerden sürer.
 - Bağlantısı kopan oyuncunun klanını bilgisayar sürdürür. Aynı tarayıcıyla, aynı bağlantıdan dönünce klanını geri alır.
@@ -71,7 +71,7 @@ Klan savaşını kurarken "Arkadaşlarla"yı seçersen bir oda açılır ve bir 
 
 ## Klan savaşı
 
-Giriş ekranındaki "Klan savaşı" düğmesi ayrı bir oyun açar; sonsuz oyunun kaydına dokunmaz. Rakip sayısını (1-3), zorluğunu (Kolay, Orta, Zor), vadiyi ve üç rakipte istersen ikiye iki takımı seçersin.
+Giriş ekranındaki "Klan savaşı" düğmesi ayrı bir oyun açar; sonsuz oyunun kaydına dokunmaz. Rakip sayısını (1-7), zorluğunu (Kolay, Orta, Zor), vadiyi ve istersen takımı seçersin (ikiye iki, üçe üç, dörde dört).
 
 - Her klan vadinin bir köşesinde altı kişi ve yanan bir ocakla başlar. Bilgisayar klanları da senin gibi toplar, kurar, çağ atlar ve saldırır.
 - **Kazanmak için** rakip ocakları söndür ya da on iki dikilitaşı dikip tapınağını beş dakika koru. Geri sayım başlayınca tapınağın yeri herkese görünür.
@@ -153,7 +153,7 @@ Oyunu bir adreste açmak ve sunucuyu kurmak için: [docs/cevrimici-kurulum.md](d
 
 Göbeklitepe, Karahantepe, Sayburç, Nevali Çori, Çayönü, Aşıklı Höyük ve Çatalhöyük. Her birinin su, orman, taş ve av dengesi farklıdır. Harita her yeni oyunda baştan üretilir.
 
-Vadiler 90×90 karedir. 0.16'dan önce başlanan oyunlar 64×64'lük haritalarıyla açılır; göç edince ya da yeni oyunda büyük haritaya geçilir.
+Vadiler 90×90 karedir; klan savaşı beş altı klanla 112×112, yedi sekiz klanla 136×136 karelik vadide geçer. 0.16'dan önce başlanan oyunlar 64×64'lük haritalarıyla açılır; göç edince ya da yeni oyunda büyük haritaya geçilir.
 
 ## Kayıt
 
