@@ -2,7 +2,7 @@
 
 Göbeklitepe'de geçen, tarayıcıda oynanan izometrik bir gerçek zamanlı strateji oyunu. Age of Empires tarzında, ama çok daha erken başlıyor: karanlıkta dört insan ve sönük bir ocakla.
 
-Önce ateşi yakar, sonra kampını büyütür, dikilitaşları diker ve akınlara karşı koyarsın. Oyunun sonu yok: tapınağı gömüp yeni bir tepeye göçer, ata mirasınla yeniden başlarsın.
+Önce ateşi yakar, sonra kampını büyütür, dikilitaşları diker ve akınlara karşı koyarsın. Oyunun sonu yok: tamamladığın çemberi gömer, ata mirasıyla güçlenir, aynı vadide yenisini kurarsın.
 
 İkinci bir oyun biçimi de var: klan savaşında aynı vadide bir ila yedi klana karşı oynar, savaşı kazanır ya da kaybedersin. Rakiplerin bilgisayar da olabilir, bağlantı yolladığın arkadaşların da.
 
@@ -24,14 +24,14 @@ Ardından tarayıcıda `http://localhost:8000` adresine git.
 
 ## Nasıl oynanır
 
-Yeni oyunda rehber açılır ve ilk beş dakikada her adımı bir okla gösterir. İstersen kapatabilirsin.
+Yeni oyunda yedi tepeden birini ve zorluğu seçersin. Rehber ilk beş dakikada her adımı bir okla gösterir. İstersen rehbersiz başlayabilirsin.
 
 1. **Topla.** Bir toplayıcı seç, ağaca, yemiş çalısına ya da çakmaktaşına gönder.
 2. **Ateşi yak.** 20 odun ve 10 çakmaktaşı birikince ocağı seçip "Ateşi yak" düğmesine bas. İşaret turuncu bölgedeyken üç kez vur.
 3. **Kampı büyüt.** Ocaktan toplayıcı yetiştir. Kulübe nüfus sınırını artırır, çevresini açar ve geceleri aydınlatır; ambar taşıma yolunu kısaltır.
 4. **Savun.** İlk akın ateşten yaklaşık yedi dakika sonra gelir. Av kampı kurup savaşçı yetiştir. Geceleri ışığın dışında kurtlar dolaşır. Ocak yanarken biten yapılar da çevresini aydınlatır, kurtlar ışıktakilere saldırmaz. İşçi ve savaşçılar kulübe ve kulelere sığınabilir (yapı başına 5 kişi): içeride zarar görmez ve iyileşirler, savaşçılar içeriden ok atar. Boştaki savaşçılar merkeze saldıranın üstüne kendiliğinden gider, sonra yerine döner. İşçiler silahlı düşmandan kaçıp yakındaki eve sığınır, tehlike geçince işine döner. İkisini menüden kapatabilirsin. Vurulan yerin üstünde kırmızı işaret yanar; ekran dışındaysa kenarda ok çıkar, dokununca (ya da N ile) oraya gidersin. En az iki savaşçı seçince Küme, Saf, Kol ve Çember dizilişlerinden birini verebilirsin.
-5. **Dikilitaşları dik.** Dikilitaş çağında tapınak çemberini kur. Diktiğin her taş için üç hayvandan birini seçersin; hayvanın gücü o yerleşim boyunca sürer.
-6. **Göç et.** Tarım çağına ulaşıp 8 dikilitaş dikince tapınağı gömüp yeni bir tepeye geçebilirsin. Kazandığın miras puanlarıyla kalıcı güçler alırsın, ama rakipler de güçlenir.
+5. **Dikilitaşları dik.** Dikilitaş çağında tapınak çemberini kur. Diktiğin her taş için üç hayvandan birini seçersin; hayvanın gücü çember gömülene kadar sürer.
+6. **Çemberi göm.** Tarım çağına ulaşıp 8 dikilitaş dikince tapınağı gömebilirsin. Çember vadide bir höyük olarak kalır; klan, yapılar, çağ ve bilgiler sürer. Kazandığın miras puanlarıyla kalıcı güçler alırsın, ama hayvan güçleri söner ve rakipler güçlenir. Gömülen dikilitaşlar çağ atlarken sayılmaya devam eder. Yeni çemberi başka bir yere ya da höyüğün üstüne kurabilirsin.
 
 Sol üstteki görev sıradaki adımı gösterir. "Otomatik" düğmesini açarsan boş kalan toplayıcılar kendiliğinden işe gider.
 
@@ -79,7 +79,7 @@ Giriş ekranındaki "Klan savaşı" düğmesi ayrı bir oyun açar; sonsuz oyunu
 - Ocağı sönen klan dağılır, ambarının üçte biri yıkana kalır. Ambara ya da stok alanına vuran savaşçı malın bir kısmını kendi klanına taşır.
 - Kapıdan yalnız sahibi ve müttefikleri geçer.
 - Yapılar, birimlerin giysisi ve ayaklarındaki halka klanın rengindedir. Sol üstteki listeden bir klana dokununca bildiğin ocağına gidersin.
-- Akıncı kampı, dünya haritası, görevler ve göç bu oyunda yoktur. Savaş tarayıcıda kendi kaydıyla bekler.
+- Akıncı kampı, dünya haritası, görevler ve tapınak gömme bu oyunda yoktur. Savaş tarayıcıda kendi kaydıyla bekler.
 
 ## Çağlar
 
@@ -131,7 +131,7 @@ Haritanın karanlık bölgelerinde mağara, ata mezarı, şifalı pınar, obsidy
 
 ## Zorluk ve başarılar
 
-Sakin, Dengeli ve Çetin olmak üzere üç zorluk var; oyun sırasında menüden değiştirebilirsin. Sakin'de akınlar tek yönden gelir. Dengeli'de üçüncü akından sonra iki, Çetin'de yedinciden sonra üç yöne kadar çıkar. Yağmacılar ambara ve tarlaya, dördüncü akından sonra katılan yıkıcılar sura ve kuleye saldırır. 21 başarının her biri miras puanı verir. Başarılar göçte ve yenilgide kaybolmaz.
+Sakin, Dengeli ve Çetin olmak üzere üç zorluk var; oyun sırasında menüden değiştirebilirsin. Sakin'de akınlar tek yönden gelir. Dengeli'de üçüncü akından sonra iki, Çetin'de yedinciden sonra üç yöne kadar çıkar. Yağmacılar ambara ve tarlaya, dördüncü akından sonra katılan yıkıcılar sura ve kuleye saldırır. 21 başarının her biri miras puanı verir. Başarılar yenilsen de kaybolmaz.
 
 ## Dünya haritası
 
@@ -141,7 +141,7 @@ Sakin, Dengeli ve Çetin olmak üzere üç zorluk var; oyun sırasında menüden
 - **İttifak:** Dostluk 60 olunca 150 yiyecek ve 60 inançla kurulur. Müttefikler büyük akınlardan önce savaşçı yollar.
 - **Akın:** Savaşçılarını komşuya yolla. Güç karşılaştırması gönderirken görünür. Ganimet getirir, dostluğu bozar; düşman olan klan öç almak için yola çıkar.
 
-Yoldaki insanlar dönene kadar vadide yoktur. Göç edince dünya ve dostluklar seninle kalır.
+Yoldaki insanlar dönene kadar vadide yoktur. Tapınağı gömünce dünya ve dostluklar değişmez.
 
 ### Gerçek komşular
 
@@ -153,7 +153,7 @@ Oyunu bir adreste açmak ve sunucuyu kurmak için: [docs/cevrimici-kurulum.md](d
 
 Göbeklitepe, Karahantepe, Sayburç, Nevali Çori, Çayönü, Aşıklı Höyük ve Çatalhöyük. Her birinin su, orman, taş ve av dengesi farklıdır. Harita her yeni oyunda baştan üretilir.
 
-Vadiler 90×90 karedir; klan savaşı beş altı klanla 112×112, yedi sekiz klanla 136×136 karelik vadide geçer. 0.16'dan önce başlanan oyunlar 64×64'lük haritalarıyla açılır; göç edince ya da yeni oyunda büyük haritaya geçilir.
+Vadiler 90×90 karedir; klan savaşı beş altı klanla 112×112, yedi sekiz klanla 136×136 karelik vadide geçer. 0.16'dan önce başlanan oyunlar 64×64'lük haritalarıyla açılır; büyük harita için yeni oyun gerekir.
 
 ## Kayıt
 
