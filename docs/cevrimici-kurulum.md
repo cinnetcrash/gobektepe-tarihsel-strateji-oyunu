@@ -20,8 +20,11 @@ Seçtiğin dala gönderilen her değişiklik bu adrese kendiliğinden yansır.
 
 `sb_publishable_` anahtarı herkese açık olmak için yapılmıştır. **Secret anahtarı ve veritabanı parolasını depoya, oyuna ya da bir sohbete yazma.**
 
+Canlı maç da aynı projeyi kullanır: Realtime'ın genel kanallarından geçer, tablo ya da ek ayar istemez.
+
 ## Bilmen gerekenler
 
+- Canlı maç odası tahmin edilemeyen bir kodla açılır; bağlantıyı bilen odaya girebilir. Kuranın oyunu hangi klanın kimde olduğunu denetler, ama bağlantıyı yalnız güvendiğin kişilere yolla.
 - Ücretsiz Supabase projesi bir hafta kadar az kullanılırsa duraklatılır. Önce e-posta gelir; panelden yeniden açılır. O sırada oyun tek kişilik sürer.
 - Üyelik ve e-posta yok. Tarayıcı gizli bir anahtar üretir, sunucu yalnız özetini saklar. Klan adları hazır sözcüklerden oluşur, oyuncular birbirine yazı yazamaz.
 - Saklananlar: klan adı, yerleşim, çağ, güç, nüfus, son görülme zamanı ve giden gelen kervanlar. Bağlantı adresi yalnız o güne ait bir özet olarak, art arda klan kurulmasını sınırlamak için tutulur.

@@ -18,8 +18,8 @@ Bunun yanına 0.19'la ayrı bir oyun biçimi eklendi: klan savaşı. Aynı vadid
 7. **0.16 büyük harita ve yeni insanlar (bitti).** Vadi alanı iki kat. İnsanlar eklemli çizilir: yüz, arkadan görünüş, kadın ve erkek, gerçek yürüme, çalışma ve vuruş hareketleri.
 8. **0.17 kiler ve üretim (bitti).** Stok alanı, un, ekmek, şarap, et ve balık; dereden su; mutluluk; mızrak ve ok yapımı; çatılı ocak ve ikinci ateş; çağla gelişen evler; daha kısa günler; gerçek ses kayıtları.
 9. **0.18 gerçekçi görseller (bitti).** Bütün yapılar, bitkiler, insanlar ve hayvanlar üç boyutlu modellerden çizildi; sekiz yöne bakan birimler, gerçekçi ateş ve su, yeni zemin, yeni giriş ekranı.
-10. **0.19 klan savaşı (beta).** Aynı vadide bir ila üç bilgisayar klanına karşı savaş: üç zorluk, istenirse takım, klan renkleri, ocak yıkma ya da çemberi koruma zaferi, ayrı kayıt.
-11. **0.20 canlı maç (sırada).** Bağlantıyla 2-4 kişilik klan savaşı. Oyunu kuranın bilgisayarı yürütür, sunucu yalnız mesaj taşır; bağlantısı kopanın klanını bilgisayar sürdürür.
+10. **0.19 klan savaşı.** Aynı vadide bir ila üç bilgisayar klanına karşı savaş: üç zorluk, istenirse takım, klan renkleri, ocak yıkma ya da çemberi koruma zaferi, ayrı kayıt.
+11. **0.20 canlı maç (beta).** Bağlantıyla 2-4 kişilik klan savaşı. Oyunu kuranın bilgisayarı yürütür, sunucu yalnız mesaj taşır; bağlantısı kopanın klanını bilgisayar sürdürür. Klan rengi yapılarda ince bir şerit oldu.
 
 ## Kurallar
 

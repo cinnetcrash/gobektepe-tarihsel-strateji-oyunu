@@ -4,7 +4,7 @@ Göbeklitepe'de geçen, tarayıcıda oynanan izometrik bir gerçek zamanlı stra
 
 Önce ateşi yakar, sonra kampını büyütür, dikilitaşları diker ve akınlara karşı koyarsın. Oyunun sonu yok: tapınağı gömüp yeni bir tepeye göçer, ata mirasınla yeniden başlarsın.
 
-İkinci bir oyun biçimi de var: klan savaşında aynı vadide bir ila üç bilgisayar klanına karşı oynar, savaşı kazanır ya da kaybedersin.
+İkinci bir oyun biçimi de var: klan savaşında aynı vadide bir ila üç klana karşı oynar, savaşı kazanır ya da kaybedersin. Rakiplerin bilgisayar da olabilir, bağlantı yolladığın arkadaşların da.
 
 Oyun Türkçe. Bilgisayarda ve telefonda çalışır.
 
@@ -58,6 +58,15 @@ Klavye kısayolları:
 - `Ctrl` + `1`–`9`: grup kur, `1`–`9`: grubu çağır
 - `Esc`: seçimi ya da yerleştirmeyi iptal et
 - Paneldeki harfler: o düğmenin işlemi
+
+## Canlı maç
+
+Klan savaşını kurarken "Arkadaşlarla"yı seçersen bir oda açılır ve bir bağlantı çıkar. Bağlantıyı açan herkes boş bir klana oturur; en çok dört kişi oynar, boş kalan klanları bilgisayar yönetir.
+
+- Oyunu kuranın bilgisayarı yürütür. Kuran çıkarsa savaş durur; "Klan savaşına dön" deyince aynı bağlantıyla kaldığı yerden sürer.
+- Bağlantısı kopan oyuncunun klanını bilgisayar sürdürür. Aynı tarayıcıyla, aynı bağlantıdan dönünce klanını geri alır.
+- Duraklatma ve hız ortaktır, herkes değiştirebilir.
+- Oyuncular birbirine yazı yazamaz. Sunucu mesajları taşır, saklamaz.
 
 ## Klan savaşı
 
@@ -166,6 +175,7 @@ Sıradaki adımlar: [yol haritası](docs/yol-haritasi.md).
 | `dunya.js` | Dünya haritasının kuralları: komşu klanlar, kervan, akın, ittifak |
 | `cevrimici.js`, `sunucu.js` | Gerçek oyuncularla bağlantı ve sunucu adresi |
 | `sunucu/kur.sql` | Sunucunun tabloları ve kuralları |
+| `mac.js` | Canlı maç: oda, bağlantı, emirlerin kurana gitmesi, değişikliklerin misafirlere dağıtılması |
 | `savas.js` | Klan savaşı: ortak harita, bilgisayar klanlarının aklı, kazanma kuralları, kayıt |
 | `uretim.js` | Kiler, su, atölyeler, sofra ve mutluluk |
 | `sim.js` | Oyun kuralları, harita üretimi, yol bulma, kayıt |
