@@ -65,6 +65,7 @@ Klan savaşını kurarken "Arkadaşlarla"yı seçersen bir oda açılır ve bir 
 
 - Oyunu kuranın bilgisayarı yürütür. Kuran çıkarsa savaş durur; "Klan savaşına dön" deyince aynı bağlantıyla kaldığı yerden sürer.
 - Bağlantısı kopan oyuncunun klanını bilgisayar sürdürür. Aynı tarayıcıyla, aynı bağlantıdan dönünce klanını geri alır.
+- "Birlikte bilgisayara karşı"yı seçersen odaya katılan herkes senin takımında olur, boş kalan klanlar size karşı birleşir. Odada her klanın takımını düğmesiyle değiştirebilirsin. Müttefikler yan yana başlar ve aynı yerleri görür.
 - Duraklatma ve hız ortaktır, herkes değiştirebilir.
 - Oyuncular birbirine yazı yazamaz. Sunucu mesajları taşır, saklamaz.
 

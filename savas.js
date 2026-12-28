@@ -27,11 +27,16 @@ const klanAlan = () => ({
   tech: {}, tot: [], pend: null, perks: {}, her: 0, q: 0, gq: null, buff: 0, auto: true, inc: { food: 0, wood: 0, stone: 0, flint: 0, faith: 0 }, got: { food: 0, wood: 0, stone: 0, flint: 0, faith: 0 },
   st: { kill: 0, lost: 0, camps: 0, raids: 0, finds: 0 }, w: { c: [], e: [], n: 1, tic: 0, zafer: 0, onceki: 0 }, kut: 0, bt: { nx: 0, hed: -1, n0: 0, kuy: [], s: 0 },
 });
-function yerler(n) { const a = Math.round(N * .225), b = N - a - 1, L = [[a, a], [b, b], [b, a], [a, b]], r = Math.random() * 4 | 0; const D = r & 1 ? [L[2], L[3], L[0], L[1]] : L; const S = D.slice(0, n); for (let i = S.length - 1; i; i--) { const j = Math.random() * (i + 1) | 0; [S[i], S[j]] = [S[j], S[i]]; } return S; }
+// başlangıç yerleri vadiyi halka gibi dolaşır; aynı takımdakiler yan yana düşer
+function yerler(n, tk) {
+  const kar = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }, a = Math.round(N * .225), b = N - a - 1, r = Math.random() * 4 | 0, H = [[a, a], [b, a], [b, b], [a, b]], L = n === 2 ? [H[r], H[(r + 2) % 4]] : H.map((_, i) => H[(i + r) % 4]).slice(0, n);
+  const sira = kar(tk.map((_, i) => i)); if (new Set(tk).size < n) { const T = kar([...new Set(tk)]); sira.sort((x, y) => T.indexOf(tk[x]) - T.indexOf(tk[y])); }
+  const out = []; sira.forEach((k, i) => { out[k] = L[i]; }); return out;
+}
 
 // cfg: { site, kl: [{ ad, bot, zor, tk }] }; ilk klan 0 numaralı takımdır
 function yeniSavas(cfg) {
-  setN(BOY); savasKapat(); const seed = (Math.random() * 1e9) | 0, n = cfg.kl.length; OCAK = yerler(n); TAKIM = [0, -1, -2, 0, 0, 0]; cfg.kl.forEach((c, i) => { TAKIM[TKM[i]] = c.tk; });
+  setN(BOY); savasKapat(); const seed = (Math.random() * 1e9) | 0, n = cfg.kl.length; OCAK = yerler(n, cfg.kl.map(c => c.tk)); TAKIM = [0, -1, -2, 0, 0, 0]; cfg.kl.forEach((c, i) => { TAKIM[TKM[i]] = c.tk; });
   const o = { v: 1, n: N, hv: 2, kv: 1, gk: 0, seed, site: cfg.site, run: 0, t: DAY * .07, id: 1, nt: false, bitti: 0, dif: 1, ach: {}, best: { day: 0, pil: 0, runs: 0 }, units: [], blds: [], by: new Map(), occ: new Int32Array(N * N), blk: new Uint8Array(N * N), fords: [], finds: [], camp: null, raidT: 1e9, raidN: 0, campLv: 0, campT: 0, evT: 1e9, over: false, kl: {} };
   G = o; genMap(seed, cfg.site); for (let i = 0; i < N * N; i++) setBlk(i); suBak(); for (const [x, y] of OCAK) carve(x, y + 3, MX, MX); buildHeight(); ortak(o);
   cfg.kl.forEach((c, i) => klanKur(o, { t: TKM[i], ad: c.ad, bot: c.bot ? 1 : 0, zor: c.zor === undefined ? 1 : c.zor, oldu: 0, x: OCAK[i][0], y: OCAK[i][1] }, klanAlan()));
