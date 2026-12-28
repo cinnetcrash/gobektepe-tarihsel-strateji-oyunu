@@ -45,7 +45,7 @@ def cek(yol, w, h, ox, oy, kat=KAT):
 # ---------- malzeme ----------
 _M = {}
 KAR = [0]
-def mal(ad, puruz=.9, kabart=.25, olcek=9., leke=.35, uzat=None, parlak=0., metal=0., isik=0., kar=1., ince=0.):
+def mal(ad, puruz=.9, kabart=.25, olcek=9., leke=.35, uzat=None, parlak=0., metal=0., isik=0., kar=1., ince=0., tugla=0.):
     """Köşe rengini (Col) gürültüyle lekeleyen, pürüzlü yüzey. uzat: doku yönü (x,y,z çarpanı)"""
     key = (ad, KAR[0])
     if key in _M: return _M[key]
@@ -61,6 +61,10 @@ def mal(ad, puruz=.9, kabart=.25, olcek=9., leke=.35, uzat=None, parlak=0., meta
     ad_ = N('ShaderNodeMath', operation='ADD'); l.new(a.outputs[0], ad_.inputs[0]); l.new(b.outputs[0], ad_.inputs[1])
     mr = N('ShaderNodeMapRange'); mr.inputs[1].default_value = .62; mr.inputs[2].default_value = 1.38; mr.inputs[3].default_value = 1 - leke; mr.inputs[4].default_value = 1 + leke * .8; l.new(ad_.outputs[0], mr.inputs[0])
     vm = N('ShaderNodeVectorMath', operation='SCALE'); l.new(at.outputs['Color'], vm.inputs[0]); l.new(mr.outputs[0], vm.inputs['Scale']); renk = vm.outputs[0]
+    if tugla:   # duvar yüzünde tuğla sırası: (x+y, z)
+        sp = N('ShaderNodeSeparateXYZ'); l.new(tc.outputs['Object'], sp.inputs[0]); to = N('ShaderNodeMath', operation='ADD'); l.new(sp.outputs[0], to.inputs[0]); l.new(sp.outputs[1], to.inputs[1]); cb = N('ShaderNodeCombineXYZ'); l.new(to.outputs[0], cb.inputs[0]); l.new(sp.outputs[2], cb.inputs[1])
+        br = N('ShaderNodeTexBrick'); br.inputs['Color1'].default_value = (1.1, 1.05, 1.05, 1); br.inputs['Color2'].default_value = (.72, .68, .66, 1); br.inputs['Mortar'].default_value = (1.5, 1.9, 2.1, 1); br.inputs['Scale'].default_value = tugla; br.inputs['Mortar Size'].default_value = .035; br.inputs['Brick Width'].default_value = .62; br.inputs['Row Height'].default_value = .27; l.new(cb.outputs[0], br.inputs['Vector'])
+        cx = N('ShaderNodeVectorMath', operation='MULTIPLY'); l.new(renk, cx.inputs[0]); l.new(br.outputs['Color'], cx.inputs[1]); renk = cx.outputs[0]
     if KAR[0] and kar:
         g = N('ShaderNodeNewGeometry'); sx = N('ShaderNodeSeparateXYZ'); l.new(g.outputs['Normal'], sx.inputs[0]); q = N('ShaderNodeMath', operation='ADD'); q.inputs[1].default_value = 0
         nz = N('ShaderNodeMath', operation='MULTIPLY'); nz.inputs[1].default_value = .5; l.new(b.outputs[0], nz.inputs[0]); l.new(sx.outputs[2], q.inputs[0]); l.new(nz.outputs[0], q.inputs[1])
@@ -77,7 +81,9 @@ M = dict(
     ahsap=lambda: mal('ahsap', .85, .5, 10, .4, uzat=(3, 3, .5)), deri=lambda: mal('deri', .8, .3, 6, .3), comlek=lambda: mal('comlek', .6, .12, 9, .22, parlak=1),
     toprak=lambda: mal('toprak', 1, .8, 6, .35), yaprak=lambda: mal('yaprak', .7, 0, 4, .3, parlak=1), kumas=lambda: mal('kumas', .9, .2, 14, .18), metal=lambda: mal('metal', .32, .1, 9, .15, metal=1, kar=0),
     cakmak=lambda: mal('cakmak', .28, .25, 6, .3, parlak=1), ates=lambda: mal('ates', .9, 0, 3, .3, isik=5, kar=0), kiremit=lambda: mal('kiremit', .85, .3, 10, .28), ten=lambda: mal('ten', .62, .05, 6, .07, parlak=1, kar=0),
-    et=lambda: mal('et', .5, .1, 7, .3, parlak=1, kar=0), kil=lambda: mal('kil', .75, .35, 16, .16, kar=0))
+    et=lambda: mal('et', .5, .1, 7, .3, parlak=1, kar=0), kil=lambda: mal('kil', .75, .35, 16, .16, kar=0),
+    tugla=lambda: mal('tugla', .92, .3, 12, .22, tugla=5.2), siva=lambda: mal('siva', .95, .2, 9, .10), beton=lambda: mal('beton', .93, .3, 13, .14), kursun=lambda: mal('kursun', .42, .15, 9, .2, metal=.55, parlak=1), celik=lambda: mal('celik', .3, .05, 7, .12, metal=.7, parlak=1),
+    boya=lambda: mal('boya', .45, .04, 6, .08, parlak=1), cam=lambda: mal('cam', .08, 0, 4, .12, metal=.35, parlak=1, kar=0), lamba=lambda: mal('lamba', .5, 0, 3, .05, isik=1.6, kar=0))
 
 def hexc(h):
     h = h.lstrip('#'); v = np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]); return np.where(v <= .04045, v / 12.92, ((v + .055) / 1.055) ** 2.4)

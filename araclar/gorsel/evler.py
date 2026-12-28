@@ -61,7 +61,8 @@ def ev3(v):   # iki katlı kerpiç ev
     saz_yuzey(lambda p, q: np.array([-.72 + .5 * p, -.72 + .5 * q, h + .40 + .1 * q]), r, 4, 60, .4, .022); [dal(W, [(x, y, h), (x, y, h + .42 + (.1 if y > -.4 else 0))], .015, AHSAP, 6, .1, r) for x in (-.70, -.24) for y in (-.7, -.24)]
     kup(C, (.35, -.55, h + .03), .8, r=r); kup(C, (.52, -.5, h + .03), .65, '#b86f43', r); C.bitir('comlek', yumusak=True); esya(v, r, W, T, .97); T.bitir('tas'); W.bitir('ahsap'); K.bitir('kerpic')
 
-def kiremit(a, b, z, H, r, tas_=.04, renk=('#a8512f', '#94442a', '#b9623a', '#83391f'), mahya=.0):
+def kiremit(a, b, z, H, r, tas_=.04, renk=('#a8512f', '#94442a', '#b9623a', '#83391f'), mahya=.0, p=None, malz='kiremit'):
+    kay = p
     """kırma çatı: alaturka kiremit sıraları; a,b yarı ölçüler, mahya x boyunca yarı uzunluk"""
     ag = Ag(); L = [hexc(x) for x in renk]; tep = [np.array([-mahya, 0, z + H]), np.array([mahya, 0, z + H])]; ko = [np.array(p, float) for p in ((-a, -b, z), (a, -b, z), (a, b, z), (-a, b, z))]
     for A, B, U0, U1 in ((ko[0], ko[1], tep[0], tep[1]), (ko[1], ko[2], tep[1], tep[1]), (ko[2], ko[3], tep[1], tep[0]), (ko[3], ko[0], tep[0], tep[0])):
@@ -81,7 +82,8 @@ def kiremit(a, b, z, H, r, tas_=.04, renk=('#a8512f', '#94442a', '#b9623a', '#83
         if U < .05: continue
         n = int(U / .11)
         for i in range(n): dal(ag, [p + (q - p) * i / n + [0, 0, .03], p + (q - p) * (i + 1.15) / n + [0, 0, .02]], [.045, .036], C * (.8 + r.rand() * .4), 8)
-    ag.bitir('kiremit'); return ag
+    if kay is not None: ag.v = [q + np.array([*kay, 0]) for q in ag.v]
+    ag.bitir(malz); return ag
 
 def ev4(v):   # taş konak
     r = rs(50 + v); T = Ag(); K = Ag(); W = Ag(); a, b, h = .80, .76, .66; L = ('#d6c9a8', '#c7b993', '#e3d8bb', '#b7a982')

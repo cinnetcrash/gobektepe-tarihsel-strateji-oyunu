@@ -116,7 +116,12 @@ def yay(W, F, g, ger, d=(1, 0, 0), h=.20):
     if ger > .1: dal(W, [m, m + d * .27], .0042, hexc('#c9a56a'), 5); p = m + d * .27; F.ek([p + [0, .009, 0], p - [0, .009, 0], p + d * .035], [(0, 1, 2)], hexc('#3a3940')); F.ek([m + [0, 0, .012], m - [0, 0, .012], m + d * .04 - [0, 0, .012], m + d * .04 + [0, 0, .012]], [(0, 1, 2, 3)], hexc('#efe4cc'))
 def kalkan(K, C, p, n, tur, r):
     """yuvarlak kalkan: n dış yön"""
-    n = np.asarray(n, float); n /= np.linalg.norm(n); R = hiza(yv(0, 0, 1), n); Rk = dict(deri=.115, bakir=.12, demir=.135, kara=.115)[tur]; c = hexc(dict(deri='#b98a58', bakir='#a5522a', demir='#8e2c20', kara='#3a2a40')[tur]); pr = [(0, .035), (Rk * .3, .032), (Rk * .7, .018), (Rk, 0), (Rk * .97, -.01), (0, -.002)]; donel(K, p, pr, c, 26, 1, R); ko = hexc(dict(deri='#5a3a20', bakir='#d08a4a', demir='#b2b2ae', kara='#8a8290')[tur]); H = C if tur in ('bakir', 'demir') else K; donel(H, p, [(Rk * .95, .003), (Rk * 1.03, .006), (Rk * 1.03, -.008), (Rk * .95, -.008)], ko, 26, 1, R); donel(H, p, [(0, .058), (.022, .05), (.032, .034)], ko, 12, 1, R)
+    n = np.asarray(n, float); n /= np.linalg.norm(n)
+    if tur == 'scutum':   # kavisli dikdörtgen kalkan
+        u = np.cross([0, 0, 1.], n); u /= np.linalg.norm(u); z = np.cross(n, u); g = lambda a, h, o=0: p + u * .115 * math.sin(a) / math.sin(.9) + n * (.05 * (math.cos(a) - 1) * 2 + .02 + o) + z * h; A_ = np.linspace(-.9, .9, 9)
+        for (h0, h1, a0, a1, o, c) in ((-.19, .19, 0, 8, 0, '#a83222'), (-.19, -.172, 0, 8, .004, '#c9a050'), (.172, .19, 0, 8, .004, '#c9a050')): V = [g(a, h, o) for a in A_ for h in (h0, h1)]; K.ek(V, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(8)], hexc(c)); K.ek([v - n * .008 for v in V], [(2 * i + 2, 2 * i + 3, 2 * i + 1, 2 * i) for i in range(8)], hexc('#6a4426'))
+        tas(C, g(0, 0, .015), (.030, .030, .030), hexc('#c9a050'), r, 1); [dal(K, [g(0, 0, .010), g(s_ * .75, h, .012)], [.007, .004], hexc('#e0b850'), 5) for s_ in (-1, 1) for h in (-.12, .12)]; return
+    R = hiza(yv(0, 0, 1), n); Rk = dict(deri=.115, bakir=.12, demir=.135, kara=.115)[tur]; c = hexc(dict(deri='#b98a58', bakir='#a5522a', demir='#8e2c20', kara='#3a2a40')[tur]); pr = [(0, .035), (Rk * .3, .032), (Rk * .7, .018), (Rk, 0), (Rk * .97, -.01), (0, -.002)]; donel(K, p, pr, c, 26, 1, R); ko = hexc(dict(deri='#5a3a20', bakir='#d08a4a', demir='#b2b2ae', kara='#8a8290')[tur]); H = C if tur in ('bakir', 'demir') else K; donel(H, p, [(Rk * .95, .003), (Rk * 1.03, .006), (Rk * 1.03, -.008), (Rk * .95, -.008)], ko, 26, 1, R); donel(H, p, [(0, .058), (.022, .05), (.032, .034)], ko, 12, 1, R)
     for i in range(6): a = i * 1.047; q = p + R @ yv(math.cos(a) * Rk * .62, math.sin(a) * Rk * .62, .024); tas(H if tur != 'deri' else K, q, (.009,) * 3, ko if tur != 'deri' else hexc('#7a3f24'), r, 1)
     if tur in ('demir', 'kara'): kr = hexc('#e8d3a4' if tur == 'demir' else '#a83a44'); [dal(K, [p + R @ yv(-math.cos(a) * Rk * .85, -math.sin(a) * Rk * .85, .012), p + R @ yv(-math.cos(a) * .035, -math.sin(a) * .035, .036)], .007, kr, 5) for a in (.78, 2.35, 3.92, 5.5)]
 
@@ -130,30 +135,86 @@ GIY = dict(
     rmizrak=dict(ust=('#575163', 2.2), etek=('#454050', 4.4), pel='#3a2434', sakal=1, sac=2, arac='mizrak', kalkan='kara', boya=1, bacak=('#4a3040', 8.2, 2.), bant='#d9cfb8'), rokcu=dict(ust=('#675a72', 2.4), etek=('#51465a', 4.4), sac=0, uzun=1, yay=1, okluk=1, boya=1, bacak=('#4a3040', 8.2, 2.), bant='#d9cfb8'),
     reis=dict(ust=('#443a4e', 3.2), etek=('#352d3c', 3.0), pel='#5a1c22', sakal=1, sac=2, arac='mizrak', uc='#d8843c', kalkan='bakir', migfer='bakir', boynuz=1, bacak=('#3a2a34', 8.2, 1.5), olc=1.24, kurk=1), ryikici=dict(etek=('#4a2a30', 4.2), capraz='#4a2a30', sakal=1, sac=2, arac='topuz', boya=1, bacak=('#4a3040', 8.2, 2.), genis=1.5, olc=1.12))
 GIY |= dict(atli=dict(GIY['mizrak'], arac='atmizrak', at=1, uc='#c9974a', etek=('#8a3a24', 5.2)), atokcu=dict(GIY['okcu'], at=1, etek=('#626b48', 5.2)), zirhli=dict(GIY['demir'], arac='atmizrak', uc='#d4dce4', at=1, atzirh=1, etek=('#8b8c8a', 5.6)), ratli=dict(GIY['rmizrak'], arac='atmizrak', at=1, etek=('#454050', 5.2)))
+# --- tarih çağları: h5 Klasik, h6 Ortaçağ, h7 Barut, h8 Sanayi ve sonrası, h9 2000'ler (e erkek, k kadın) ---
+GIY |= dict(
+    e5=dict(ust=('#d9c9a4', 2.6), etek=('#d9c9a4', 4.9), sakal=0, sac=0, kemer='#7a4a2a'), k5=dict(kadin=1, ust=('#7d9ab0', 1.7), etek=('#7d9ab0', 1.4), sac=1, uzun=1, kemer='#d8b46a', pel='#d9cba8'),
+    e6=dict(ust=('#7a6238', 5.0), etek=('#7a6238', 5.6), bacak=('#5a4a38', 8.4, .8), tozluk='#4a3422', sakal=1, sac=3, sapka='baslik', skr='#5a4630', kemer='#3a2416'), k6=dict(kadin=1, ust=('#5d6f8c', 5.0), etek=('#5d6f8c', 1.0), sac=5, sapka='esarp', skr='#ece4d0', onluk='#e8dfc8', kemer='#3a2416'),
+    e7=dict(ust=('#e4dac2', 5.0), etek=('#4a5568', 7.4), bacak=('#4a5568', 8.8, 1.6), yelek='#6a3e2c', sakal=1, sac=0, sapka='sarik', skr='#eee6d2', kemer='#c08a3a'), k7=dict(kadin=1, ust=('#b8923e', 4.6), etek=('#b8923e', 2.6), bacak=('#8a5a78', 8.4, .8), sac=0, sapka='esarp', skr='#f0e8d6', yelek='#6a4060', kemer='#e8dcc0'),
+    e8=dict(ust=('#dcd6c6', 5.0), etek=('#4c4a48', 8.3), bacak=('#4c4a48', 9.4, .6), tozluk=None, ayak='#2a201a', yelek='#5a4c3c', sac=0, biyik=1, sapka='kasket', skr='#5a5148', kemer='#2a201a'), k8=dict(kadin=1, ust=('#c9b28a', 5.0), etek=('#5c4a5a', 1.5), ayak='#2a201a', sac=3, uzun=1, sapka='hasir', skr='#d9bc7a', onluk='#e8e2d4', kemer='#3a2a2a'),
+    e9=dict(ust=('#5d7488', 2.7), etek=('#3a4a66', 8.4), bacak=('#3a4a66', 9.4, .5), ayak='#3a2e26', sac=0, sapka='baret', skr='#e6b52e', yelek='#e07a24', serit='#eef0c8', kemer='#2a2422'), k9=dict(kadin=1, ust=('#d8d4cc', 2.7), etek=('#4a5f80', 8.4), bacak=('#4a5f80', 9.4, .5), ayak='#e6e4e0', sac=5, uzun=1, sapka='baret', skr='#f0efe8', yelek='#e07a24', serit='#eef0c8', kemer='#2a2422'),
+    lejyoner=dict(ust=('#a83222', 2.6), etek=('#a83222', 5.4), pel='#9a2a1c', zirh=1, kusak='#9c9c98', sac=0, arac='kilic', kalkan='scutum', migfer='galea', ayak='#6a4a2c', olc=1.07, uc='#c4ccd4'),
+    arbaletci=dict(ust=('#6a5a40', 5.0), etek=('#a83a28', 5.4), bacak=('#4a4038', 8.4, .8), tozluk='#4a3422', sakal=1, sac=3, sapka='demirsapka', skr='#9a9c9c', arac='arbalet', okluk=1, kemer='#3a2416', yelek='#a83a28', olc=1.04),
+    sovalye=dict(ust=('#a2a4a6', 5.4), etek=('#b03226', 4.6), zirh=1, yelek='#b03226', bacak=('#9a9c9e', 8.4, .5), tozluk='#a8aaac', sac=0, arac='atmizrak', uc='#d4dce4', kalkan='demir', migfer='kova', at=1, atzirh=1, atortu='#b03226', olc=1.06),
+    tufekli=dict(ust=('#32486a', 5.0), etek=('#32486a', 7.2), bacak=('#e0d8c4', 8.6, 3.), tozluk='#2a2420', biyik=1, sac=0, sapka='fes', skr='#b02a20', arac='tufek', kemer='#efe6d0', capr='#efe6d0', kolluk='#b03226', olc=1.05),
+    piyade=dict(ust=('#8a7f5c', 5.0), etek=('#8a7f5c', 7.0), bacak=('#857a58', 8.6, .8), tozluk='#5a4c38', sac=0, sapka='celik', skr='#75704f', arac='mavzer', kemer='#4a3826', canta='#6f6644', kolluk='#b03226', olc=1.05),
+    asker=dict(ust=('#a3967a', 5.0), etek=('#8f8468', 7.8), bacak=('#958a6e', 8.8, .6), ayak='#4a3e30', sac=0, sapka='modern', skr='#8d8367', arac='piyadet', yelek='#6c664f', canta='#6c664f', kemer='#4a4436', kolluk='#b03226', kamuf=1, olc=1.07))
+TFK = ('tufek', 'mavzer', 'piyadet', 'arbalet')
+def tufek(ad, g, d, W, C, D, A, ates=0):
+    """g: kabza (sağ el), d: namlu yönü"""
+    d = np.asarray(d, float); d /= np.linalg.norm(d); u = np.cross(d, [0, 0, 1.]); u = u / np.linalg.norm(u) if np.linalg.norm(u) > .1 else yv(0, 1, 0); n = np.cross(u, d)
+    if ad == 'arbalet':
+        dal(W, [g - d * .13 - n * .02, g + n * .012, g + d * .20 + n * .015], [.020, .015, .015], hexc('#7a4a28'), 7); m = g + d * .19 + n * .025; t = np.linspace(-1, 1, 9); Q = [m + u * .17 * q - d * .07 * q * q for q in t]; dal(C, Q, [.005, .008, .010, .011, .012, .011, .010, .008, .005], hexc('#6a6c70'), 6); k = g + d * (.02 if not ates else .16) + n * .03; dal(D, [Q[0], k, Q[-1]], .003, hexc('#efe4cc'), 4)
+        if not ates: dal(W, [k, g + d * .24 + n * .03], .0055, hexc('#d8b880'), 5)
+        dal(C, [g + d * .20 + n * .01, g + d * .245 + n * .01, g + d * .245 - n * .03, g + d * .20 - n * .03], .005, hexc('#6a6c70'), 5); return
+    L = dict(tufek=.46, mavzer=.40, piyadet=.27)[ad]; c = hexc('#33363a')
+    if ad == 'piyadet':
+        k = hexc('#2f3130'); dal(C, [g - d * .02 + n * .025, g + d * .11 + n * .025], .021, k, 6); dal(C, [g + d * .11 + n * .025, g + d * .19 + n * .025], .017, hexc('#5a5444'), 6); dal(C, [g + d * .19 + n * .028, g + d * L + n * .028], .0075, k, 6); dal(C, [g - d * .02 + n * .022, g - d * .13 + n * .012], [.012, .021], k, 6); dal(C, [g + d * .055 + n * .01, g + d * .075 - n * .065], .014, k, 5); dal(C, [g + n * .02, g - d * .015 - n * .035], .011, k, 5); dal(C, [g + d * .03 + n * .058, g + d * .09 + n * .058], .011, k, 6)
+    else:
+        w = hexc('#6e4224'); dal(W, [g - d * .15 - n * .045, g - d * .13 - n * .035, g - d * .02, g + d * .06 + n * .012, g + d * L * .80 + n * .014], [.012, .025, .014, .015, .011], w, 7); dal(C, [g + d * .02 + n * .028, g + d * L + n * .028], .0085, c, 7); dal(C, [g + d * .01 + n * .035, g + d * .05 + n * .035], .012, c, 6); [dal(D, [g + d * q + n * .02, g + d * (q + .012) + n * .02], .0155, hexc('#c9a050' if ad == 'tufek' else '#4a4e54'), 7) for q in (.16, .28)]
+        if ad == 'mavzer': dal(C, [g + d * L + n * .02, g + d * (L + .11) + n * .02], [.007, .001], hexc('#c4ccd4'), 5)
+    if ates:
+        r = rs(3); p = g + d * (L + .02) + n * .028
+        for i in range(9): q = r.rand(); tas(A, p + d * .11 * q + r.normal(0, .010, 3), (.020 * (1.1 - q),) * 3, hexc('#ffb040' if q < .5 else '#ff7a20'), r, 1, .1)
+def sapka_(o, s, S, K, C, D, r):
+    t, c = o['sapka'], hexc(o.get('skr', '#5a4630')); Rh = s.R('head'); hb = lambda *p: s.yer('head', yv(*p)); ol = np.array([1.05, .94, 1.]); dn = lambda ag, p, pr, c=c, n=22: donel(ag, hb(*p), pr, c, n, ol, Rh)
+    if t == 'baslik': dn(K, (-.018, 0, .045), [(.078, -.012), (.082, .012), (.072, .042), (.048, .066), (.0, .078)]); dal(K, [hb(-.062, .05 * y, z) for y, z in ((-1.3, .05), (-1.25, 0), (-.8, -.05), (0, -.065), (.8, -.05), (1.25, 0), (1.3, .05))], .024, c, 8); dal(K, [hb(-.05, 0, .10), hb(-.09, 0, .07), hb(-.11, 0, .02)], [.03, .02, .008], c, 8); dal(K, [s.yer('neck01', (.055 * math.cos(a), .075 * math.sin(a), .012)) for a in np.linspace(0, 6.283, 18)], .026, c, 7)
+    elif t == 'esarp': dn(K, (-.018, 0, .045), [(.076, -.012), (.081, .012), (.072, .042), (.048, .064), (.0, .074)]); dal(K, [hb(-.055, .05 * y, z) for y, z in ((-1.3, .05), (-1.25, 0), (-.8, -.05), (0, -.065), (.8, -.05), (1.25, 0), (1.3, .05))], .022, c, 8); K.ek([hb(-.06, -.065, .01), hb(-.06, .065, .01), hb(-.10, .055, -.085), hb(-.10, -.055, -.085)], [(0, 1, 2, 3), (3, 2, 1, 0)], c * .92)
+    elif t == 'sarik': dn(D, (0, 0, .05), [(.060, .03), (.05, .055), (0, .062)], hexc('#a84a34')); [dal(K, [hb(.004 + (.070 + .004 * i) * math.cos(a), (.066 + .004 * i) * math.sin(a), .046 + i * .016 + .010 * math.sin(a * 2 + i)) for a in np.linspace(0, 6.283, 24)], .016, c * (.94 + .05 * i), 7) for i in range(3)]
+    elif t == 'fes': dn(K, (0, 0, .045), [(.077, 0), (.070, .045), (.062, .085), (0, .088)]); dal(S, [hb(0, 0, .135), hb(-.05, .03, .125), hb(-.075, .04, .08)], .006, hexc('#1c1a1e'), 5)
+    elif t == 'kasket': dn(K, (-.004, 0, .045), [(.078, 0), (.088, .022), (.074, .045), (0, .052)]); tas(S, hb(.082, 0, .046), (.035, .052, .007), c * .6, r, 1, 0, Rh @ don(0, .25, 0))
+    elif t == 'hasir': dn(D, (0, 0, .048), [(.125, -.006), (.128, 0), (.075, .010), (.068, .045), (0, .052)]); dn(K, (0, 0, .058), [(.077, 0), (.074, .016)], hexc('#a83a3a'))
+    elif t == 'demirsapka': dn(C, (0, 0, .045), [(.112, -.012), (.115, -.004), (.076, .010), (.066, .045), (.03, .062), (0, .066)])
+    elif t == 'baret': dn(D, (0, 0, .044), [(.084, -.002), (.082, .02), (.070, .05), (.045, .070), (0, .078)]); tas(D, hb(.080, 0, .046), (.034, .058, .006), c, r, 1, 0, Rh @ don(0, .2, 0)); dal(D, [hb(.07, 0, .085), hb(0, 0, .126), hb(-.07, 0, .085)], .009, c * .92, 6)
+    elif t == 'celik': dn(K, (0, 0, .040), [(.098, -.008), (.092, .006), (.082, .022), (.072, .05), (.045, .072), (0, .080)]); dn(K, (0, 0, .052), [(.092, 0), (.090, .010)], hexc('#b03226'))
+    elif t == 'modern': dn(K, (-.004, 0, .034), [(.087, -.012), (.088, .012), (.077, .05), (.048, .077), (0, .086)]); dn(K, (-.004, 0, .058), [(.0895, 0), (.087, .012)], hexc('#b03226')); dal(S, [hb(.082 * math.cos(a), .078 * math.sin(a), .030) for a in np.linspace(-1.1, 1.1, 9)], .014, hexc('#22262a'), 6)
 _BD = {}
 def giydir(g, P, seed=0, W=None, yuk=None, sal=0.):
-    r = rs(seed); o = GIY[g]; ky = (o.get('kadin', 0), o.get('genis', 1.)); s = _BD.get(ky) or _BD.setdefault(ky, Beden(*ky)); s.poz(P); T, K, S, D, W, C, F, Z = [Ag() for _ in range(8)]; D.uc = o.get('uc', '#3f3e45'); ten = hexc(TENLER[(seed * 7 + len(g)) % 3])
+    r = rs(seed); o = GIY[g]; ky = (o.get('kadin', 0), o.get('genis', 1.)); s = _BD.get(ky) or _BD.setdefault(ky, Beden(*ky)); s.poz(P); T, K, S, D, W, C, F, Z, A = [Ag() for _ in range(9)]; D.uc = o.get('uc', '#3f3e45'); ten = hexc(TENLER[(seed * 7 + len(g)) % 3])
     kabuk(T, s, G0['body'], ten); [kabuk(T, s, G0[f'helper-{y}-eye'], hexc('#2a1a12')) for y in 'lr']
     cl = lambda V: .93 + .14 * np.sin(V[:, 1] * 6 + V[:, 2] * .8) * np.sin(V[:, 0] * 5)
-    if o.get('bacak'): c, a, b = o['bacak']; kabuk(K, s, sec('helper-tights', lambda q: b < q[2] < a and abs(q[1]) < 3.2), hexc(c), .004, cl)
+    kf = cl if not o.get('kamuf') else lambda V: np.where(np.sin(V[:, 0] * 3.1 + V[:, 2] * 2.3) + np.sin(V[:, 1] * 3.7 - V[:, 2] * 1.9) > .35, .72, 1.05)
+    if o.get('bacak'): c, a, b = o['bacak']; kabuk(K, s, sec('helper-tights', lambda q: b < q[2] < a and abs(q[1]) < 3.2), hexc(c), .004, kf)
     if o.get('tozluk'): kabuk(S, s, sec('helper-tights', lambda q: .3 < q[2] < 3.6), hexc(o['tozluk']), .007)
-    else: kabuk(S, s, sec('helper-tights', lambda q: .0 < q[2] < 1.0), hexc('#6a4a2c'), .005)
-    if o.get('ust'): c, ko = o['ust']; kabuk(Z if o.get('zirh') else K, s, sec('helper-tights', lambda q: 8.4 < q[2] < 14.25 and (abs(q[1]) < ko)), hexc(c), .010, cl)
+    else: kabuk(S, s, sec('helper-tights', lambda q: .0 < q[2] < (1.5 if o.get('ayak') else 1.0)), hexc(o.get('ayak', '#6a4a2c')), .007 if o.get('ayak') else .005)
+    if o.get('ust'): c, ko = o['ust']; kabuk(Z if o.get('zirh') else K, s, sec('helper-tights', lambda q: 8.4 < q[2] < 14.25 and (abs(q[1]) < ko)), hexc(c), .010, kf)
     if o.get('capraz'): kabuk(S, s, sec('helper-tights', lambda q: 9.0 < q[2] < 14.2 and abs(q[1]) < 1.7 and (q[1] * 1.0 + (q[2] - 11.6) * .55) > -.35), hexc(o['capraz']), .010, cl)
     c, alt = o['etek']; kabuk(Z if o.get('zirh') else (S if o.get('capraz') else K), s, sec('helper-skirt', lambda q: q[2] > alt), hexc(c), .003, lambda V: cl(V) * (.9 + .15 * np.sin(np.arctan2(V[:, 1], V[:, 0]) * 14)))
     kb = sec('helper-tights', lambda q: 9.0 < q[2] < 9.75 and abs(q[1]) < 1.9); kabuk(S, s, kb, hexc(o.get('kemer', '#5a3820')), .018)
+    if o.get('yelek'): kabuk(K, s, sec('helper-tights', lambda q: (9.6 if not o.get('at') else 8.6) < q[2] < 14.0 and abs(q[1]) < 1.5 and not (o.get('serit') is None and not o.get('kamuf') and not o.get('at') and q[0] > .6 and abs(q[1]) < .30)), hexc(o['yelek']), .016)
+    if o.get('serit'): [kabuk(D, s, sec('helper-tights', lambda q: a < q[2] < a + .42 and abs(q[1]) < 1.5), hexc(o['serit']), .019) for a in (10.5, 11.9)]
+    if o.get('kusak'): [kabuk(C, s, sec('helper-tights', lambda q: a < q[2] < a + .62 and abs(q[1]) < 1.5), hexc(o['kusak']) * (.9 + .12 * (i % 2)), .019 + .003 * (i % 2)) for i, a in enumerate(np.arange(9.9, 13.9, .56))]
+    if o.get('capr'): [kabuk(D, s, sec('helper-tights', lambda q: 9.6 < q[2] < 14.0 and abs(q[1]) < 1.5 and abs(q[1] * sg - (q[2] - 11.7) * .62) < .26), hexc(o['capr']), .016) for sg in (-1, 1)]
+    if o.get('onluk'): kabuk(D, s, sec('helper-skirt', lambda q: q[2] > 3.4 and q[0] > .7 and abs(q[1]) < 1.1), hexc(o['onluk']), .012)
+    if o.get('kolluk'): kabuk(K, s, sec('helper-tights', lambda q: 2.35 < abs(q[1]) < 3.15 and q[2] > 9), hexc(o['kolluk']), .018)
+    if o.get('canta'): p = s.yer('spine02', (-.115, 0, -.02)); Rc = s.R('spine02'); kutu(S, p - [.045, .075, .10], p + [.045, .075, .10], hexc(o['canta']), Rc, p); dal(S, [p + Rc @ yv(0, -.085, .11), p + Rc @ yv(0, .085, .11)], .026, hexc(o['canta']) * 1.15, 8)
     if o.get('gogus'): kabuk(C, s, sec('helper-tights', lambda q: 10.2 < q[2] < 13.9 and abs(q[1]) < 1.35), hexc(o['gogus']), .018)
     if o.get('zirh'): [tas(C, s.yer(f'upperarm01.{y}', (0, 0, .012)), (.047, .043, .036), hexc('#a4a5a4'), r, 1) for y in 'LR']
     if o.get('kurk'): [tas(S, s.yer(b, (0, 0, .012)) + r.normal(0, .02, 3), (.04, .036, .03), hexc('#6a5a4a'), r, 1, .25) for b in ('upperarm01.L', 'upperarm01.R', 'neck01', 'shoulder01.L', 'shoulder01.R') for _ in range(4)]
     if g in ('k0', 'k1', 'saman', 'e0', 'okcu', 'reis'):   # kolye
         for i in range(15): a = (i / 14 - .5) * 2.4; q = s.yer('spine01', (.078 * math.cos(a) + .01, .062 * math.sin(a), .035 - .045 * math.cos(a))); tas(S, q, (.0075,) * 3, hexc('#efe0bd' if i % 3 else '#b03a2a'), r, 1)
     sr = o['sac'] if isinstance(o['sac'], str) else SACLAR[(o['sac'] + seed) % 6]
-    if not o.get('migfer'): sac_(S, s, r, sr, o.get('uzun', 0), top=(g == 'e1' or g == 'rmizrak'))
+    if o.get('sapka'): sapka_(o, s, S, K, C, D, r)
+    if o.get('biyik'): [dal(S, [s.yer('head', yv(.093, 0, .002)), s.yer('head', yv(.086, y * .032, -.004))], [.008, .003], hexc(sr) * .8, 6) for y in (-1, 1)]
+    if not o.get('migfer') and (not o.get('sapka') or o.get('uzun') or o['sapka'] in ('kasket', 'baret', 'hasir', 'demirsapka', 'celik')): sac_(S, s, r, sr, o.get('uzun', 0), top=(g == 'e1' or g == 'rmizrak'))
     if o.get('sakal'): sakal_(S, s, r, sr)
     hb = lambda *p: s.yer('head', yv(*p)); Rh = s.R('head')
     if o.get('bant'): t = np.linspace(0, 6.2832, 20); dal(K, [hb(.012 + .068 * math.cos(a), .056 * math.sin(a), .066 + .006 * math.cos(a)) for a in t], .0065, hexc(o['bant']), 6)
     if o.get('tuy'): [F.ek([hb(-.05, y - .008, .07), hb(-.05, y + .008, .07), hb(-.075, y * 1.8 + .012, .155), hb(-.08, y * 1.8 - .008, .165)], [(0, 1, 2, 3)], hexc(x)) for y, x in ((-.012, '#efe4cc'), (.014, '#b03a2a'))]
-    if o.get('migfer'):
+    if o.get('migfer') == 'kova': c = hexc('#a6a8ac'); donel(C, hb(.006, 0, -.03), [(.078, -.02), (.086, .05), (.084, .09), (.06, .125), (0, .135)], c, 18, np.array([1.06, .94, 1.]), Rh); dal(S, [hb(.006 + .092 * math.cos(a), .083 * math.sin(a), .025) for a in np.linspace(-.9, .9, 9)], .006, hexc('#14100e'), 5); dal(C, [hb(.10, 0, -.045), hb(.10, 0, .06)], .007, hexc('#c9a050'), 5); serit(F, np.repeat([hb(-.0, 0, .10)], 70, 0) + r.normal(0, .005, (70, 3)), np.array([hb(-.06 - .07 * q, .014 * r.normal(), .17 - .09 * q) for q in r.rand(70)]), .010, hexc('#b82a1e'))
+    elif o.get('migfer') == 'galea':
+        c = hexc('#b0b0ac'); donel(C, hb(.004, 0, .035), [(.082, -.012), (.080, .02), (.070, .05), (.045, .074), (0, .084)], c, 22, np.array([1.04, .93, 1.]), Rh); tas(C, hb(-.075, 0, .012), (.035, .062, .008), c * .9, r, 1, 0, Rh @ don(0, -.35, 0)); dal(C, [hb(.084 * math.cos(a), .075 * math.sin(a), .058) for a in np.linspace(-1.2, 1.2, 9)], .008, hexc('#c9a050'), 6); [C.ek([hb(-.005, y * .078, .035), hb(.05, y * .072, .035), hb(.055, y * .064, -.02), hb(.01, y * .070, -.03)], [(0, 1, 2, 3), (3, 2, 1, 0)], c * .9) for y in (-1, 1)]
+        t = r.rand(200) * 2.5 - .75; A0 = np.array([hb(.005 + .078 * math.sin(a), 0, .035 + .084 * math.cos(a)) for a in t]); A1 = np.array([hb(.005 + .125 * math.sin(a), .010 * r.normal(), .035 + .135 * math.cos(a)) for a in t]); serit(F, A0, A1, .012, hexc('#b82a1e'))
+    elif o.get('migfer'):
         H = C; c = hexc('#d08a4a' if o['migfer'] == 'bakir' else '#b2b2ae'); donel(H, hb(.008, 0, .045), [(.077, -.005), (.079, .02), (.070, .05), (.046, .074), (.015, .086), (.006, .105), (0, .107)], c, 22, np.array([1.04, .93, 1.]), Rh); dal(H, [hb(.008 + .081 * math.cos(a), .074 * math.sin(a), .046) for a in np.linspace(0, 6.2832, 24)], .007, c * .8, 6)
         if o['migfer'] == 'demir': dal(H, [hb(.090, 0, .05), hb(.094, 0, .015)], .007, c * .9, 6); [H.ek([hb(-.01, y * .076, .045), hb(.045, y * .070, .045), hb(.05, y * .066, .0), hb(.0, y * .072, -.01)], [(0, 1, 2, 3), (3, 2, 1, 0)], c * .9) for y in (-1, 1)]; serit(F, np.repeat([hb(-.0, 0, .14)], 60, 0) + r.normal(0, .004, (60, 3)), np.array([hb(-.05 - .05 * q, .012 * r.normal(), .13 - .05 * q) for q in r.rand(60)]), .008, hexc('#a82a1e'))
     if o.get('boynuz'):
@@ -169,13 +230,14 @@ def giydir(g, P, seed=0, W=None, yuk=None, sal=0.):
         F2 = [(i * (m + 1) + j, i * (m + 1) + j + 1, (i + 1) * (m + 1) + j + 1, (i + 1) * (m + 1) + j) for i in range(n) for j in range(m)]; K.ek(V, F2, c)
     # eller
     ar = P.get('arac', o.get('arac'))
-    if ar: arac(ar, s.avuc('R'), P.get('yon', (0, 0, 1)), W, C, D, r)
+    if ar in TFK: tufek(ar, s.avuc('R'), P.get('yon', (0, 0, 1)), W, C, D, A, P.get('ates', 0))
+    elif ar: arac(ar, s.avuc('R'), P.get('yon', (0, 0, 1)), W, C, D, r)
     if o.get('yay'): yay(W, F, s.avuc('L'), P.get('ger', 0), P.get('yaydon', (.9, .0, -.35)))
     if o.get('okluk'):
         p = s.yer('spine02', (-.085, -.03, -.05)); d = s.R('spine02') @ yv(-.12, -.32, 1.); d /= np.linalg.norm(d); dal(S, [p - d * .05, p + d * .13], [.026, .031], hexc('#6a4326'), 10)
         for i in range(7): q = p + d * .12 + r.normal(0, .010, 3); dal(W, [q, q + d * .07], .0035, hexc('#c9a56a'), 4); F.ek([q + d * .045 + [0, .011, 0], q + d * .045 - [0, .011, 0], q + d * .085 - [0, .011, 0], q + d * .085 + [0, .011, 0]], [(0, 1, 2, 3)], hexc('#efe4cc' if i % 3 else '#b03a2a'))
     if o.get('kalkan'): n_ = yv(*P.get('kaly', (.55, .75, .1))); kalkan(S, C, s.avuc('L') + n_ / np.linalg.norm(n_) * .035, n_, o['kalkan'], r)
-    return dict(ten=(T, 1), kumas=(K, 1), deri=(S, 0), comlek=(D, 0), ahsap=(W, 0), kilic=(C, 0), kumas2=(F, 0), zirh=(Z, 1)), s
+    return dict(ten=(T, 1), kumas=(K, 1), deri=(S, 0), comlek=(D, 0), ahsap=(W, 0), kilic=(C, 0), kumas2=(F, 0), zirh=(Z, 1), ates=(A, 0)), s
 
 # ---------- duruşlar (h: yürüyüş evresi 0-1) ----------
 S_ = lambda f: math.sin(f * 2 * math.pi)
@@ -218,11 +280,17 @@ def durus(o, hal, i, n):
         if sil == 'asa': P |= dict(elR=(.18, -.14, .56 + .12 * k), yon=(.1 + .3 * k, 0, 1), elL=(.18, .16, .60 + .1 * k))
         if kl: P |= dict(elL=(.17, .10, .54), kaly=(.95, .35, .1))
         if o.get('yay'): g = [1, .0, .15, .6][i]; P = dict(bacL=(.24, .16), bacR=(-.24, .12), acik=.12, egil=.02, don=-.75, basd=.5, elL=(.235, .02, .62), elR=(.235 - .10 - .145 * g, -.03 - .02 * g, .625), ger=g, yaydon=(1, -.0, 0), dirR=(-.3, -1, .1))
+    if sil in TFK:
+        kisa = sil in ('piyadet', 'arbalet'); d = yv(.42, .42, .80) if not kisa else yv(.62, .62, -.35); d /= np.linalg.norm(d); g = yv(.12, -.12, .44) if not kisa else yv(.13, -.12, .50)
+        if hal == 'yuru': g = g + [.012 * S_(f), 0, .008 * S_(2 * f)]
+        if hal in ('dur', 'yuru'): P |= dict(elR=g, elL=g + d * .17 + [0, .01, 0], yon=d)
+        if hal == 'vur':
+            k = [0, 1, .5, .15][i]; g = yv(.15 - .02 * k, -.075, .615 + .004 * k); d = yv(1, .10, .05 * k); d /= np.linalg.norm(d); P = dict(bacL=(.26, .22), bacR=(-.26, .14), acik=.12, egil=.10 - .05 * k, don=-.45, basd=.38, bas=.08, elR=g, elL=g + d * .19 + [0, .01, -.005], yon=d, dirR=(-.3, -1, .0), ates=int(i == 1))
     if hal in ('dus', 'yat'):
         P |= dict(serbest=1, arac=None, egil=-.1, acik=.2, bacL=(.35, .5), bacR=(.05, .15), kolL=((.2, 1, .0), (.5, 1, .3)), kolR=((-.2, 1, -.4), (.2, .6, .5)), bas=-.2)
     return P
 N_ = dict(dur=1, yuru=8, kes=6, topla=4, bic=4, zip=4, vur=4, dus=1, yat=1)
-MALZ = dict(ten='ten', kumas='kumas', deri='deri', comlek='comlek', ahsap='ahsap', kumas2='kumas', kilic=None, zirh=None)
+MALZ = dict(ten='ten', kumas='kumas', deri='deri', comlek='comlek', ahsap='ahsap', kumas2='kumas', kilic=None, zirh=None, ates='ates')
 def kisi(g, hal, i, k, seed=0):
     """k: yön 0 (bize doğru) .. 4 (bizden öteye)"""
     o = GIY[g]; yon = math.radians(-45 + 45 * k); n = N_[hal]; q = o.get('olc', 1.); R = donz(yon) * q; kay = np.zeros(3); at = o.get('at'); P = durus(o, hal, i, n)
@@ -237,12 +305,12 @@ def kisi(g, hal, i, k, seed=0):
                 if hal == 'vur': P2 |= dict(don=-.75, basd=.5, elL=(.235, .02, .62), elR=(.09 - .145 * g_, -.03, .625), ger=g_, yaydon=(1, 0, 0), dirR=(-.3, -1, .1))
                 else: P2 |= dict(elL=(.16, .15, .50), elR=(.17, -.04, .47))
             P = P2; kay = yv(-.02, 0, .165 + hop)
-        H = Ag(); dn = dict(atli=0, atokcu=2, zirhli=1, ratli=3)[g]; V, F, C, _, y, bi = HV.hayvan('at', f, yon=0, don_=dn, h=.0125, yat=hal == 'yat', p=(0, -.12 if ol else 0, 0)); Mx = lambda q: q @ donz(yon).T; H.ek(Mx(V), F.tolist(), C); H.ek(Mx(np.concatenate(y.v) + ([0, -.12, 0] if ol else 0)), y.f, np.concatenate(y.c)); H.bitir('deri', yumusak=True)
+        H = Ag(); dn = dict(atli=0, atokcu=2, zirhli=1, ratli=3, sovalye=3)[g]; V, F, C, _, y, bi = HV.hayvan('at', f, yon=0, don_=dn, h=.0125, yat=hal == 'yat', p=(0, -.12 if ol else 0, 0)); Mx = lambda q: q @ donz(yon).T; H.ek(Mx(V), F.tolist(), C); H.ek(Mx(np.concatenate(y.v) + ([0, -.12, 0] if ol else 0)), y.f, np.concatenate(y.c)); H.bitir('deri', yumusak=True)
         if not ol:   # keçe eyer örtüsü ve dizgin
-            E = Ag(); c = hexc('#97958e' if o.get('atzirh') else '#4a2530' if g == 'ratli' else '#b03a26' if g == 'atli' else '#4f6a4a'); n1, n2 = 10, 14; L0, L1 = (-.24, .22) if o.get('atzirh') else (-.14, .12); zc, Rr = .515 + hop, .142; Va = []
+            E = Ag(); c = hexc(o['atortu'] if o.get('atortu') else '#97958e' if o.get('atzirh') else '#4a2530' if g == 'ratli' else '#b03a26' if g == 'atli' else '#4f6a4a'); n1, n2 = 10, 14; L0, L1 = (-.24, .22) if o.get('atzirh') else (-.14, .12); zc, Rr = .515 + hop, .142; Va = []
             for a in range(n1 + 1):
                 for b in range(n2 + 1): x = L0 + (L1 - L0) * a / n1; t = (b / n2 * 2 - 1) * (2.25 if o.get('atzirh') else 1.75); e = max(0, abs(t) - 1.5) * .12; Va.append((x, math.sin(min(abs(t), 1.57)) * np.sign(t) * Rr, zc + math.cos(min(abs(t), 1.57)) * Rr - e * 1.3))
-            E.ek(Mx(np.array(Va)), [(a * (n2 + 1) + b, (a + 1) * (n2 + 1) + b, (a + 1) * (n2 + 1) + b + 1, a * (n2 + 1) + b + 1) for a in range(n1) for b in range(n2)], c); E.bitir(METAL() if o.get('atzirh') else 'kumas')
+            E.ek(Mx(np.array(Va)), [(a * (n2 + 1) + b, (a + 1) * (n2 + 1) + b, (a + 1) * (n2 + 1) + b + 1, a * (n2 + 1) + b + 1) for a in range(n1) for b in range(n2)], c); E.bitir(METAL() if o.get('atzirh') and not o.get('atortu') else 'kumas')
             b0, b1, bd, _, _ = bi; Y = Ag(); m = b1 + bd * .17; dal(Y, [Mx(p) for p in (m + [0, .03, 0], b0 + [.02, .075, .06], yv(.12, .05, .66 + hop), b0 + [.02, -.075, .06], m + [0, -.03, 0])], .005, hexc('#3a2416'), 5); dal(Y, [Mx(m + yv(0, math.cos(t) * .04, math.sin(t) * .04)) for t in np.linspace(0, 6.283, 12)], .006, hexc('#3a2416'), 5)
             if o.get('atzirh'): dal(Y, [Mx(b1 + bd * .02 + [0, 0, .055]), Mx(b1 + bd * .15 + [0, 0, .045])], [.035, .022], hexc('#a4a5a4'), 8)
             Y.bitir('deri')

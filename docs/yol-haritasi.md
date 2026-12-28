@@ -4,8 +4,7 @@ Hedef: vadin daha büyük bir dünyanın parçası olsun, başka oyuncular komş
 
 ## Seçilen yol
 
-Herkesin kendi vadisi var; oyuncular dünya haritasında ticaret, ittifak ve akınla karşılaşır, aynı anda çevrimiçi olmaları gerekmez.
-Bunun yanına 0.19'la ayrı bir oyun biçimi eklendi: klan savaşı. Aynı vadide 2-8 klan oynar, savaşın sonu vardır. Sonsuz oyun olduğu gibi kalır.
+0.24'ten beri tek oyun biçimi klan savaşı: aynı vadide 2-8 klan oynar, savaşın sonu vardır. Rakipler arkadaşlar, bilgisayar klanları ya da ikisi birden olabilir. Tek kişilik sonsuz oyun ve dünya haritası menülerden kalktı; kaydı silinmez.
 
 ## Adımlar
 
@@ -22,7 +21,8 @@ Bunun yanına 0.19'la ayrı bir oyun biçimi eklendi: klan savaşı. Aynı vadid
 11. **0.20 canlı maç (bitti).** Bağlantıyla 2-4 kişilik klan savaşı. Oyunu kuranın bilgisayarı yürütür, sunucu yalnız mesaj taşır; bağlantısı kopanın klanını bilgisayar sürdürür. Klan rengi yapılarda ince bir şerit oldu.
 12. **0.21 birlikte bilgisayara karşı (bitti).** Canlı maçta oyuncular aynı takımda, bilgisayar klanları karşıda. Odada her klanın takımı değiştirilebilir.
 13. **0.22 sekiz klan (bitti).** Büyük vadi, sekiz başlangıç yeri, dört yeni renk, sekiz kişilik oda. Kare hızı klan sayısıyla düşmez; kuranın bilgisayarındaki hesap yükü dört klana göre iki üç katıdır.
-14. **0.23 yerinde gömme (beta).** Göç kalktı; tapınak aynı vadide gömülüp höyük olur, oyun sürer. 76 gerçek ses kaydı, uzaklık ve yankı; ayrıntılı giriş sayfası ve tepe seçimi; yarı boy yapı menüsü.
+14. **0.23 yerinde gömme (bitti).** Göç kalktı; tapınak aynı vadide gömülüp höyük olur, oyun sürer. 76 gerçek ses kaydı, uzaklık ve yankı; ayrıntılı giriş sayfası ve tepe seçimi; yarı boy yapı menüsü.
+15. **0.24 on beş çağ (beta).** Klasik çağdan 2000'lere altı yeni çağ; her birinin mimarisi, birlikleri ve giysileri ayrı. Okul ve kuşatma atölyesi, on yedi buluş, balistadan tanka ağır silahlar. Dağlar, üç adımda yükselen yapılar, işine yakın duran işçiler, savaşa ileri çağdan başlama. Tek kişilik oyun kalktı.
 
 ## Kurallar
 

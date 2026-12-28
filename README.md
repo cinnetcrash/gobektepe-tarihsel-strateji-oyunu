@@ -2,9 +2,7 @@
 
 Göbeklitepe'de geçen, tarayıcıda oynanan izometrik bir gerçek zamanlı strateji oyunu. Age of Empires tarzında, ama çok daha erken başlıyor: karanlıkta dört insan ve sönük bir ocakla.
 
-Önce ateşi yakar, sonra kampını büyütür, dikilitaşları diker ve akınlara karşı koyarsın. Oyunun sonu yok: tamamladığın çemberi gömer, ata mirasıyla güçlenir, aynı vadide yenisini kurarsın.
-
-İkinci bir oyun biçimi de var: klan savaşında aynı vadide bir ila yedi klana karşı oynar, savaşı kazanır ya da kaybedersin. Rakiplerin bilgisayar da olabilir, bağlantı yolladığın arkadaşların da.
+Aynı vadide başka klanlarla başlarsın: rakiplerin bağlantı yolladığın arkadaşların, bilgisayar klanları ya da ikisi birden olabilir. Kampını büyütür, dikilitaşları diker, on beş çağ ilerleyip 2000'lere varırsın. Rakip ocakları söndüren ya da on iki taşlık çemberini beş dakika koruyan vadiyi alır.
 
 Oyun Türkçe. Bilgisayarda ve telefonda çalışır.
 
@@ -24,16 +22,15 @@ Ardından tarayıcıda `http://localhost:8000` adresine git.
 
 ## Nasıl oynanır
 
-Yeni oyunda yedi tepeden birini ve zorluğu seçersin. Rehber ilk beş dakikada her adımı bir okla gösterir. İstersen rehbersiz başlayabilirsin.
+Giriş ekranında "Arkadaşlarınla oyna" ya da "Bilgisayar klanlarına karşı"yı seç. Rakip sayısını (1-7), zorluğu, takımı, başlangıç çağını ve vadiyi belirle. İlk savaşında rehber her adımı bir okla gösterir.
 
-1. **Topla.** Bir toplayıcı seç, ağaca, yemiş çalısına ya da çakmaktaşına gönder.
-2. **Ateşi yak.** 20 odun ve 10 çakmaktaşı birikince ocağı seçip "Ateşi yak" düğmesine bas. İşaret turuncu bölgedeyken üç kez vur.
-3. **Kampı büyüt.** Ocaktan toplayıcı yetiştir. Kulübe nüfus sınırını artırır, çevresini açar ve geceleri aydınlatır; ambar taşıma yolunu kısaltır.
-4. **Savun.** İlk akın ateşten yaklaşık yedi dakika sonra gelir. Av kampı kurup savaşçı yetiştir. Geceleri ışığın dışında kurtlar dolaşır. Ocak yanarken biten yapılar da çevresini aydınlatır, kurtlar ışıktakilere saldırmaz. İşçi ve savaşçılar kulübe ve kulelere sığınabilir (yapı başına 5 kişi): içeride zarar görmez ve iyileşirler, savaşçılar içeriden ok atar. Boştaki savaşçılar merkeze saldıranın üstüne kendiliğinden gider, sonra yerine döner. İşçiler silahlı düşmandan kaçıp yakındaki eve sığınır, tehlike geçince işine döner. İkisini menüden kapatabilirsin. Vurulan yerin üstünde kırmızı işaret yanar; ekran dışındaysa kenarda ok çıkar, dokununca (ya da N ile) oraya gidersin. En az iki savaşçı seçince Küme, Saf, Kol ve Çember dizilişlerinden birini verebilirsin.
-5. **Dikilitaşları dik.** Dikilitaş çağında tapınak çemberini kur. Diktiğin her taş için üç hayvandan birini seçersin; hayvanın gücü çember gömülene kadar sürer.
-6. **Çemberi göm.** Tarım çağına ulaşıp 8 dikilitaş dikince tapınağı gömebilirsin. Çember vadide bir höyük olarak kalır; klan, yapılar, çağ ve bilgiler sürer. Kazandığın miras puanlarıyla kalıcı güçler alırsın, ama hayvan güçleri söner ve rakipler güçlenir. Gömülen dikilitaşlar çağ atlarken sayılmaya devam eder. Yeni çemberi başka bir yere ya da höyüğün üstüne kurabilirsin.
+1. **Topla.** Bir toplayıcı seç; ağaca, yemiş çalısına, taşa ya da çakmaktaşına gönder.
+2. **Köyü büyüt.** Ocaktan toplayıcı yetiştir. Ev nüfus sınırını artırır, çevresini açar ve geceleri aydınlatır; ambar taşıma yolunu kısaltır. Evler üç adımda yükselir: temel, duvar, çatı.
+3. **Çağ atla.** Kaynak ve dikilitaş biriktirip ocaktan sonraki çağa geç. Her çağda yapıların biçimi değişir; yeni birlikler, yapılar ve buluşlar açılır.
+4. **Savun.** Av kampı (sonra kışla) kurup savaşçı yetiştir. Geceleri ışığın dışında kurtlar dolaşır. İşçi ve savaşçılar evlere ve kulelere sığınabilir (yapı başına 5 kişi): içeride zarar görmez ve iyileşirler, savaşçılar içeriden atış yapar. Boştaki savaşçılar merkeze saldıranın üstüne kendiliğinden gider, sonra yerine döner. İşçiler silahlı düşmandan kaçıp yakındaki eve sığınır. İkisini menüden kapatabilirsin. Vurulan yerin üstünde kırmızı işaret yanar; ekran dışındaysa kenarda ok çıkar, dokununca (ya da N ile) oraya gidersin. En az iki savaşçı seçince Küme, Saf, Kol ve Çember dizilişlerinden birini verebilirsin.
+5. **Dikilitaşları dik.** Dikilitaş çağında tapınak çemberini kur. Diktiğin her taş için üç hayvandan birini seçersin; hayvanın gücü klanında kalır.
 
-Sol üstteki görev sıradaki adımı gösterir. "Otomatik" düğmesini açarsan boş kalan toplayıcılar kendiliğinden işe gider.
+"Otomatik" düğmesini açarsan boş kalan toplayıcılar kendiliğinden işe gider.
 
 ### Kontroller
 
@@ -63,46 +60,51 @@ Klavye kısayolları:
 
 Klan savaşını kurarken "Arkadaşlarla"yı seçersen bir oda açılır ve bir bağlantı çıkar. Bağlantıyı açan herkes boş bir klana oturur; en çok sekiz kişi oynar, boş kalan klanları bilgisayar yönetir.
 
-- Oyunu kuranın bilgisayarı yürütür. Kuran çıkarsa savaş durur; "Klan savaşına dön" deyince aynı bağlantıyla kaldığı yerden sürer.
+- Oyunu kuranın bilgisayarı yürütür. Kuran çıkarsa savaş durur; "Savaşa dön" deyince aynı bağlantıyla kaldığı yerden sürer.
 - Bağlantısı kopan oyuncunun klanını bilgisayar sürdürür. Aynı tarayıcıyla, aynı bağlantıdan dönünce klanını geri alır.
 - "Birlikte bilgisayara karşı"yı seçersen odaya katılan herkes senin takımında olur, boş kalan klanlar size karşı birleşir. Odada her klanın takımını düğmesiyle değiştirebilirsin. Müttefikler yan yana başlar ve aynı yerleri görür.
 - Duraklatma ve hız ortaktır, herkes değiştirebilir.
 - Oyuncular birbirine yazı yazamaz. Sunucu mesajları taşır, saklamaz.
 
-## Klan savaşı
+## Savaşın kuralları
 
-Giriş ekranındaki "Klan savaşı" düğmesi ayrı bir oyun açar; sonsuz oyunun kaydına dokunmaz. Rakip sayısını (1-7), zorluğunu (Kolay, Orta, Zor), vadiyi ve istersen takımı seçersin (ikiye iki, üçe üç, dörde dört).
-
-- Her klan vadinin bir köşesinde altı kişi ve yanan bir ocakla başlar. Bilgisayar klanları da senin gibi toplar, kurar, çağ atlar ve saldırır.
+- Her klan vadinin bir köşesinde altı kişi ve yanan bir ocakla başlar; ileri bir çağdan başlanırsa o çağın köyü ve bilgileri hazır gelir. Bilgisayar klanları da senin gibi toplar, kurar, çağ atlar ve saldırır.
 - **Kazanmak için** rakip ocakları söndür ya da on iki dikilitaşı dikip tapınağını beş dakika koru. Geri sayım başlayınca tapınağın yeri herkese görünür.
-- Çember çağla büyür: Dikilitaş çağında 4 taş, sonraki her çağda 2 taş daha.
+- Çember çağla büyür: Dikilitaş çağında 4 taş dikilebilir, 2000'lerde on ikinin hepsi.
 - Ocağı sönen klan dağılır, ambarının üçte biri yıkana kalır. Ambara ya da stok alanına vuran savaşçı malın bir kısmını kendi klanına taşır.
 - Kapıdan yalnız sahibi ve müttefikleri geçer.
 - Yapılar, birimlerin giysisi ve ayaklarındaki halka klanın rengindedir. Sol üstteki listeden bir klana dokununca bildiğin ocağına gidersin.
-- Akıncı kampı, dünya haritası, görevler ve tapınak gömme bu oyunda yoktur. Savaş tarayıcıda kendi kaydıyla bekler.
+- 0.24'ten önceki tek kişilik sonsuz oyun kaldırıldı. O oyunun tarayıcıdaki kaydı silinmez, ama açılamaz.
 
 ## Çağlar
 
-| Çağ | Ne getirir | Geçiş koşulu (kaynaklara ek) |
+| Çağ | Ne getirir | Yapıların biçimi |
 |---|---|---|
-| Ateşten önce | Toplayıcılar ve sönük ocak | |
-| Ateş çağı | Kulübe, ambar, av kampı, mızraklı | Ateşi yakmak |
-| Dikilitaş çağı | Tapınak çemberi, atölye, okçu, şaman, köpek | 8 kişi |
-| Tarım çağı | Siyez tarlası ve ağıl | 3 dikilitaş |
-| Çömlek çağı | Taş sur, kapı, gözcü kulesi | 5 dikilitaş |
-| Bakır çağı | Bakır savaşçı, kerpiç sur ve kule, sınırsız araştırmalar | 7 dikilitaş |
-| Tunç çağı | Ahır, at evcilleştirme, atlı mızraklı, mazgallı sur | 8 dikilitaş |
-| Demir çağı | Demir savaşçı, atlı okçu, pul zırh, kesme taş sur | 9 dikilitaş |
-| Kale çağı | Zırhlı atlı, kale suru, iki hedefi birden oklayan kale burcu | 10 dikilitaş |
-| Altın çağ 1, 2, 3… | Her basamakta toplama, saldırı ve can +%5, yapılar +%10 | Yalnız kaynak, sınırsız |
+| Ateşten önce, Ateş | Toplayıcılar, kulübe, ambar, av kampı, mızraklı | Saz kulübe |
+| Dikilitaş, Tarım | Tapınak çemberi, atölye, okçu, şaman, köpek, tarla, ağıl | Taş temelli ev |
+| Çömlek, Bakır | Taş sur, kapı, gözcü kulesi, bakır savaşçı | Kerpiç ev |
+| Tunç, Demir | Ahır ve atlılar, tablet evi (yazı, takvim, matematik), demir savaşçı | İki katlı ev |
+| Kale | Zırhlı atlı, kale suru, iki hedefi birden vuran burç | Taş konak |
+| Klasik | Lejyoner, balista, kuşatma atölyesi, akademi | Sütunlu, kiremit çatılı Roma evi |
+| Ortaçağ | Şövalye, arbaletçi, medrese | Ahşap iskeletli ev, yuvarlak burç |
+| Barut | Tüfekli, top, üniversite, dökümhane | Cumbalı Osmanlı evi |
+| Sanayi | Piyade, fabrika; buhar, elektrik | Tuğla ev ve baca |
+| Dünya savaşları | Tank, seri üretim, penisilin | Beton sığınak ve yapılar |
+| 2000'ler | Modern asker, ana muharebe tankı, araştırma merkezi; internet, uydu, gen | Cam ve çelik |
 
-Sur, kapı ve gözcü kuleleri çağ atladıkça kendiliğinden gelişir: görünüşleri değişir, canları artar; kuleler daha uzağa ve daha sert atar.
+Çağ geçişi kaynak ve belli sayıda dikilitaş ister. 2000'lerden sonra "gelecek adımı" araştırmaları sınırsız sürer.
 
-Atlılar hızlıdır ama evlere giremez, mızraklılar da onlara %60 daha sert vurur. Tunç çağından sonra akınlara rakip atlılar da katılır (Sakin zorlukta katılmaz).
+Bütün büyük buluşlar okulda araştırılır. Okul tunç çağında tablet evi olarak kurulur, çağla akademi, medrese, üniversite ve araştırma merkezine döner.
+
+Balista, top ve tank yapılara karşı güçlüdür. Tanka ve topa ok ve kurşun az işler.
+
+Sur, kapı ve kuleler çağ atladıkça kendiliğinden gelişir: görünüşleri değişir, canları artar; kuleler daha uzağa ve daha sert atar.
+
+Atlılar hızlıdır ama evlere giremez, mızraklılar da onlara %60 daha sert vurur.
 
 Ölen insanlar beş saniye yerde kalır, sonra solup kaybolur.
 
-Evler de çağla gelişir: saz kulübe, taş temelli ev, kerpiç ev, iki katlı ev ve taş konak. Her basamak daha çok kişi barındırır ve klanı mutlu eder.
+Her basamakta ev daha çok kişi barındırır ve klanı mutlu eder.
 
 ## Kiler, su ve mutluluk
 
@@ -121,51 +123,33 @@ Klan sürekli yer ve içer. Sofrada ne kadar çok çeşit varsa klan o kadar mut
 
 ## Mevsimler ve keşif
 
-Her oyun günü bir mevsimdir ve her dördüncü gün kış gelir. Kışın yabani yiyecek ve tarla yarı verir, ocak iki kat odun yakar, kurtlar çoğalır. Sakin dışındaki zorluklarda klan kışın stoktan yer; geceleri ışığın dışında kalanlar üşür ve can kaybeder, ama bundan ölmez. Sonbaharda stok yapmak gerekir.
+Her oyun günü bir mevsimdir ve her dördüncü gün kış gelir. Kışın yabani yiyecek ve tarla yarı verir, ocak iki kat odun yakar, kurtlar çoğalır. Klan kışın stoktan daha çok yer; geceleri ışığın dışında kalanlar üşür ve can kaybeder, ama bundan ölmez. Sonbaharda stok yapmak gerekir.
 
 Yağmur, toz, sis ve tipi yalnız görüntüdür.
 
 Yükselti oyunu etkiler: yokuş yukarı yürüyen yavaşlar, yüksekten vuran daha sert, aşağıdan vuran daha zayıf vurur. Dereler sığdır; geçilir ama yavaşlatır, içine yalnız sur ve kapı kurulur.
 
+Dağlardan geçilmez, üstlerine yapı kurulmaz; aralarındaki geçitler savunmaya yarar. Arkasında senden biri varsa dağ saydamlaşır.
+
 Haritanın karanlık bölgelerinde mağara, ata mezarı, şifalı pınar, obsidyen ocağı, terk edilmiş kamp ve kaya resmi saklıdır. Yanına birini gönderince ödülünü alırsın.
-
-## Zorluk ve başarılar
-
-Sakin, Dengeli ve Çetin olmak üzere üç zorluk var; oyun sırasında menüden değiştirebilirsin. Sakin'de akınlar tek yönden gelir. Dengeli'de üçüncü akından sonra iki, Çetin'de yedinciden sonra üç yöne kadar çıkar. Yağmacılar ambara ve tarlaya, dördüncü akından sonra katılan yıkıcılar sura ve kuleye saldırır. 21 başarının her biri miras puanı verir. Başarılar yenilsen de kaybolmaz.
-
-## Dünya haritası
-
-"Dünya" düğmesi (ya da M) Akdeniz'den Batman'a uzanan haritayı açar. Üstünde seninki dışında on bir vadi var; en yakın birkaçını ateşi yakınca tanırsın, uzaktakiler çağ atladıkça açılır. Komşuları bilgisayar yönetir; istersen yakındakilerin yerine gerçek oyuncular gelir.
-
-- **Kervan:** Her klanın bol bir malı ve aradığı bir mal var. Aradığını götürüp bolca verdiğini istersen kârlı çıkarsın. Karşılık istemezsen hediye olur ve dostluk daha çok artar. Düşman klanların yanından geçen kervan pusuya düşebilir; muhafız ekle.
-- **İttifak:** Dostluk 60 olunca 150 yiyecek ve 60 inançla kurulur. Müttefikler büyük akınlardan önce savaşçı yollar.
-- **Akın:** Savaşçılarını komşuya yolla. Güç karşılaştırması gönderirken görünür. Ganimet getirir, dostluğu bozar; düşman olan klan öç almak için yola çıkar.
-
-Yoldaki insanlar dönene kadar vadide yoktur. Tapınağı gömünce dünya ve dostluklar değişmez.
-
-### Gerçek komşular
-
-Dünya ekranında "Katıl" düğmesi çıkar. Herkes kendi vadisinde oynar; dört komşu vadiye başka oyuncular yerleşir. Onlara kervan yollayabilir, ittifak kurabilir ya da akın yapabilirsin. Üyelik gerekmez. Yokken gelen akın köyünü yıkmaz, malının en çok %15'ini alır ve seni 8 saat koruma altına sokar. Yeni klanlar ilk 24 saat korunur.
-
-Oyunu bir adreste açmak ve sunucuyu kurmak için: [docs/cevrimici-kurulum.md](docs/cevrimici-kurulum.md)
 
 ## Yerleşimler
 
-Göbeklitepe, Karahantepe, Sayburç, Nevali Çori, Çayönü, Aşıklı Höyük ve Çatalhöyük. Her birinin su, orman, taş ve av dengesi farklıdır. Harita her yeni oyunda baştan üretilir.
+Göbeklitepe, Karahantepe, Sayburç, Nevali Çori, Çayönü, Aşıklı Höyük ve Çatalhöyük. Her birinin su, orman, taş ve av dengesi farklıdır. Harita her savaşta baştan üretilir.
 
-Vadiler 90×90 karedir; klan savaşı beş altı klanla 112×112, yedi sekiz klanla 136×136 karelik vadide geçer. 0.16'dan önce başlanan oyunlar 64×64'lük haritalarıyla açılır; büyük harita için yeni oyun gerekir.
+Vadiler 90×90 karedir; klan savaşı beş altı klanla 112×112, yedi sekiz klanla 136×136 karelik vadide geçer.
 
 ## Kayıt
 
-Oyun 15 saniyede bir tarayıcıya otomatik kaydedilir. Tarayıcı verilerini silersen ilerleme kaybolur.
-
-Başka cihaza geçmek için Menü → Oyun → Kayıt kodu ile kodu kopyala, öbür cihazda açılış ekranındaki "Kayıt koduyla devam et" düğmesine yapıştır.
+Savaş 15 saniyede bir tarayıcıya kaydedilir; giriş ekranındaki "Savaşa dön" ile sürer. Canlı maçta kaydı oyunu kuran tutar. Tarayıcı verilerini silersen ilerleme kaybolur.
 
 ## Tarih ve kurgu
 
-Oyun gerçek yerlerden ve buluntulardan esinleniyor, ama bir belgesel değil. İnsanlar ateşi Göbeklitepe'den yüz binlerce yıl önce denetim altına almıştı. Tapınağın bilerek gömüldüğü görüşü de tartışmalı. Oyun menüsündeki "Taşların hikâyesi" bölümü gerçekle kurguyu ayırır.
+Oyun gerçek yerlerden ve buluntulardan esinleniyor, ama bir belgesel değil. İnsanlar ateşi Göbeklitepe'den yüz binlerce yıl önce denetim altına almıştı. Oyun menüsündeki "Taşların hikâyesi" bölümü gerçekle kurguyu ayırır.
 
 Sıradaki adımlar: [yol haritası](docs/yol-haritasi.md).
+
+Oyunu bir adreste açmak ve sunucuyu kurmak için: [docs/cevrimici-kurulum.md](docs/cevrimici-kurulum.md)
 
 ## Dosyalar
 
@@ -173,8 +157,8 @@ Sıradaki adımlar: [yol haritası](docs/yol-haritasi.md).
 |---|---|
 | `index.html` | Sayfa ve stiller |
 | `data.js` | Çağlar, birimler, yapılar, araştırmalar, yerleşimler, mevsimler, başarılar |
-| `dunya.js` | Dünya haritasının kuralları: komşu klanlar, kervan, akın, ittifak |
-| `cevrimici.js`, `sunucu.js` | Gerçek oyuncularla bağlantı ve sunucu adresi |
+| `sunucu.js` | Canlı maç sunucusunun adresi |
+| `dunya.js`, `harita.js`, `cevrimici.js` | Eski tek kişilik oyunun dünya haritası; menülerde açılmaz |
 | `sunucu/kur.sql` | Sunucunun tabloları ve kuralları |
 | `mac.js` | Canlı maç: oda, bağlantı, emirlerin kurana gitmesi, değişikliklerin misafirlere dağıtılması |
 | `savas.js` | Klan savaşı: ortak harita, bilgisayar klanlarının aklı, kazanma kuralları, kayıt |
@@ -184,7 +168,6 @@ Sıradaki adımlar: [yol haritası](docs/yol-haritasi.md).
 | `gorsel.js`, `gorsel/` | Üç boyutlu modellerden çekilmiş görseller ve onları yükleyen kod |
 | `araclar/gorsel/` | O modelleri kuran Blender betikleri |
 | `yapi.js` | Ev kademeleri, stok alanı, atölyeler ve ateş çatısı çizimleri |
-| `harita.js` | Dünya haritasının çizimi |
 | `muzik/` | Üç müzik parçası ve [kaynakları](muzik/KAYNAK.md) |
 | `ses.js`, `ses/` | Ses kayıtlarını çalan kod, kayıtlar ve [kaynakları](ses/KAYNAK.md) |
 | `ui.js` | Kontroller ve paneller |
